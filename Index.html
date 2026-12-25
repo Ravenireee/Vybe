@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VYBE — Your world. Your expression.</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f5f4f0;
+      color: #252a27;
+      font-family: Arial, sans-serif;
+    }
+    header {
+      padding: 22px 6%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: white;
+      border-bottom: 1px solid #e8e7e2;
+    }
+    .logo { font-size: 28px; font-weight: 900; letter-spacing: 3px; }
+    .search {
+      width: 45%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 30px;
+      background: #f1f1ee;
+      font-size: 14px;
+    }
+    main { padding: 35px 6%; }
+    .welcome { margin-bottom: 28px; }
+    .welcome h1 { font-size: 34px; margin-bottom: 8px; }
+    .welcome p { color: #777; }
+    .categories {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      margin: 25px 0;
+    }
+    .categories span {
+      padding: 11px 18px;
+      border-radius: 25px;
+      background: white;
+      white-space: nowrap;
+      font-size: 13px;
+    }
+    .feed {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      min-height: 190px;
+    }
+    .visual {
+      height: 150px;
+      background: #deded6;
+      display: grid;
+      place-items: center;
+      font-size: 38px;
+    }
+    .card-content { padding: 17px; }
+    .card-content p { color: #777; font-size: 13px; }
+    @media(max-width:650px) {
+      header { flex-wrap: wrap; gap: 15px; }
+      .search { width: 100%; order: 2; }
+      .feed { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .welcome h1 { font-size: 27px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">VYBE.</div>
+    <input class="search" placeholder="Search videos, people, ideas...">
+  </header>
+
+  <main>
+    <section class="welcome">
+      <h1>Your world. Your expression.</h1>
+      <p>A space to watch, read, create and connect.</p>
+    </section>
+
+    <div class="categories">
+      <span>For you</span>
+      <span>Videos</span>
+      <span>Poetry</span>
+      <span>Music & Lyrics</span>
+      <span>Inspiration</span>
+      <span>Q&A</span>
+      <span>Articles</span>
+    </div>
+
+    <section class="feed">
+      <div class="card">
+        <div class="visual">▶</div>
+        <div class="card-content">
+          <b>Videos</b>
+          <p>Discover something new.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">✎</div>
+        <div class="card-content">
+          <b>Poetry & Words</b>
+          <p>Words worth sharing.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">▧</div>
+        <div class="card-content">
+          <b>Inspiration</b>
+          <p>Collect your favourite ideas.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">?</div>
+        <div class="card-content">
+          <b>Q&A Corner</b>
+          <p>Ask. Answer. Discuss.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">♫</div>
+        <div class="card-content">
+          <b>Music & Lyrics</b>
+          <p>Explore creative expression.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">▤</div>
+        <div class="card-content">
+          <b>Articles</b>
+          <p>Read different perspectives.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
