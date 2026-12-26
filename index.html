@@ -1,145 +1,808 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VYBE — Your world. Your expression.</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: #f5f4f0;
-      color: #252a27;
-      font-family: Arial, sans-serif;
-    }
-    header {
-      padding: 22px 6%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: white;
-      border-bottom: 1px solid #e8e7e2;
-    }
-    .logo { font-size: 28px; font-weight: 900; letter-spacing: 3px; }
-    .search {
-      width: 45%;
-      padding: 13px 18px;
-      border: none;
-      border-radius: 30px;
-      background: #f1f1ee;
-      font-size: 14px;
-    }
-    main { padding: 35px 6%; }
-    .welcome { margin-bottom: 28px; }
-    .welcome h1 { font-size: 34px; margin-bottom: 8px; }
-    .welcome p { color: #777; }
-    .categories {
-      display: flex;
-      gap: 12px;
-      overflow-x: auto;
-      margin: 25px 0;
-    }
-    .categories span {
-      padding: 11px 18px;
-      border-radius: 25px;
-      background: white;
-      white-space: nowrap;
-      font-size: 13px;
-    }
-    .feed {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
-    .card {
-      background: white;
-      border-radius: 16px;
-      overflow: hidden;
-      min-height: 190px;
-    }
-    .visual {
-      height: 150px;
-      background: #deded6;
-      display: grid;
-      place-items: center;
-      font-size: 38px;
-    }
-    .card-content { padding: 17px; }
-    .card-content p { color: #777; font-size: 13px; }
-    @media(max-width:650px) {
-      header { flex-wrap: wrap; gap: 15px; }
-      .search { width: 100%; order: 2; }
-      .feed { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-      .welcome h1 { font-size: 27px; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VYBE — Your world. Your expression.</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f5f4f0;--ink:#252a27;--muted:#777;--olive:#68745d;--line:#e8e7e2;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:14px 5%;display:flex;align-items:center;gap:18px}
+.logo{font-size:27px;font-weight:900;letter-spacing:3px}.search{flex:1;min-width:80px;padding:12px 16px;border:0;border-radius:25px;background:#f1f1ee;font-size:14px}
+button,.btn{border:0;border-radius:22px;padding:10px 15px;background:var(--olive);color:#fff;cursor:pointer;font-weight:600}
+button.secondary{background:#eceee8;color:var(--ink)}button.danger{background:#8a4848}
+button:disabled{opacity:.5;cursor:not-allowed}
+main{max-width:1100px;margin:auto;padding:28px 5% 70px}.welcome{margin:10px 0 24px}.welcome h1{font-size:34px;margin:0 0 8px}.welcome p,.muted{color:var(--muted)}
+nav{display:flex;gap:8px;overflow:auto;padding:8px 0 18px}nav button{white-space:nowrap;background:#fff;color:var(--ink);border:1px solid var(--line)}nav button.active{background:var(--olive);color:#fff}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden}.cardbody{padding:16px}.visual{height:145px;background:#deded6;display:grid;place-items:center;font-size:38px;color:#68745d}.card img,.media{width:100%;max-height:360px;object-fit:cover;background:#eee}
+h2{font-size:22px;margin:0 0 14px}h3{margin:0 0 8px}p{line-height:1.5}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.spread{display:flex;justify-content:space-between;align-items:center;gap:10px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font:inherit;background:#fff;margin:5px 0 12px}textarea{min-height:100px;resize:vertical}label{font-size:13px;font-weight:700}
+.hidden{display:none!important}.small{font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.tag{font-size:12px;color:var(--olive);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+#status{padding:10px 5%;background:#eef0e9;color:#3e4938;font-size:13px}
+@media(max-width:650px){header{flex-wrap:wrap;gap:10px}.search{order:3;flex-basis:100%}.welcome h1{font-size:27px}.grid{grid-template-columns:1fr}main{padding-top:20px}}
+</style>
 </head>
 <body>
-  <header>
-    <div class="logo">VYBE.</div>
-    <input class="search" placeholder="Search videos, people, ideas...">
-  </header>
+<header>
+  <div class="logo">VYBE.</div>
+  <input id="search" class="search" placeholder="Search posts, books and people…">
+  <button id="accountBtn" class="secondary" onclick="showTab('account')">Sign in</button>
+</header>
 
-  <main>
-    <section class="welcome">
-      <h1>Your world. Your expression.</h1>
-      <p>A space to watch, read, create and connect.</p>
-    </section>
+<div id="status">Welcome to VYBE. Browse public content or sign in to create and interact.</div>
 
-    <div class="categories">
-      <span>For you</span>
-      <span>Videos</span>
-      <span>Poetry</span>
-      <span>Music & Lyrics</span>
-      <span>Inspiration</span>
-      <span>Q&A</span>
-      <span>Articles</span>
+<main>
+<section class="welcome">
+  <h1>Your world. Your expression.</h1>
+  <p>A space to watch, read, create and connect.</p>
+</section>
+
+<nav id="nav">
+<button class="active" data-tab="home" onclick="showTab('home')">For you</button>
+<button data-tab="books" onclick="showTab('books')">Books & Stories</button>
+<button data-tab="create" onclick="showTab('create')">Create</button>
+<button data-tab="messages" onclick="showTab('messages')">Messages</button>
+<button data-tab="saved" onclick="showTab('saved')">Saved</button>
+<button data-tab="profile" onclick="showTab('profile')">Profile</button>
+<button data-tab="account" onclick="showTab('account')">Account</button>
+</nav>
+
+<section id="home" class="tab">
+  <div class="panel">
+    <div class="tag">Explore VYBE</div>
+    <p class="muted">Videos · Images · Articles · Poems · Lyrics · Q&A · Inspiration</p>
+  </div>
+  <div id="feed" class="grid"><p class="muted">Loading posts…</p></div>
+</section>
+
+<section id="books" class="tab hidden">
+  <div class="spread">
+    <h2>Books & Stories</h2>
+    <button onclick="showTab('create')">Write a book</button>
+  </div>
+  <p class="muted">Discover stories and follow writers. Authors can save drafts and publish chapters.</p>
+  <div id="bookList" class="grid"></div>
+  <div id="chapterArea" class="panel hidden"></div>
+</section>
+
+<section id="create" class="tab hidden">
+  <div class="panel">
+    <h2>Create a post</h2>
+    <div id="needLoginPost" class="muted">Sign in to publish.</div>
+    <form id="postForm" class="hidden">
+      <label>Content type</label>
+      <select id="postType">
+        <option value="text">Text post</option>
+        <option value="article">Article</option>
+        <option value="poem">Poem</option>
+        <option value="lyrics">Lyrics</option>
+        <option value="question">Q&A question</option>
+        <option value="image">Image</option>
+        <option value="video">Video</option>
+        <option value="board">Inspiration board</option>
+      </select>
+      <label>Title</label>
+      <input id="postTitle" maxlength="140" placeholder="Give it a title">
+      <label>Your content</label>
+      <textarea id="postContent" placeholder="Share your thoughts or ideas…"></textarea>
+      <label>Attach image or video (optional)</label>
+      <input id="postFile" type="file" accept="image/*,video/*">
+      <button type="submit">Publish post</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>Write a book</h2>
+    <form id="bookForm" class="hidden">
+      <label>Book title</label>
+      <input id="bookTitle" required maxlength="160">
+      <label>Genre</label>
+      <select id="bookGenre">
+        <option>Fiction</option>
+        <option>Fantasy</option>
+        <option>Mystery</option>
+        <option>Romance</option>
+        <option>Poetry</option>
+        <option>Memoir</option>
+        <option>Non-fiction</option>
+        <option>Other</option>
+      </select>
+      <label>Description</label>
+      <textarea id="bookDescription"></textarea>
+      <label>Cover image (optional)</label>
+      <input id="bookCover" type="file" accept="image/*">
+      <label><input id="bookPublish" type="checkbox" style="width:auto"> Publish book now</label>
+      <br>
+      <button type="submit">Create book</button>
+    </form>
+    <div id="needLoginBook" class="muted">Sign in to write a book.</div>
+  </div>
+</section>
+
+<section id="messages" class="tab hidden">
+  <div class="panel">
+    <h2>Chat requests</h2>
+    <p class="muted small">Only accept requests from people you want to talk to. You can ignore or block requests.</p>
+    <form id="requestForm">
+      <label>Send a chat request to username</label>
+      <input id="requestUsername" placeholder="e.g. user_…" required>
+      <button>Send request</button>
+    </form>
+    <div id="requests"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Your conversations</h2>
+    <div id="conversations"></div>
+    <div id="chatBox" class="hidden">
+      <h3 id="chatTitle">Conversation</h3>
+      <div id="chatMessages"></div>
+      <form id="messageForm">
+        <input id="messageText" maxlength="3000" placeholder="Write a message…" required>
+        <button>Send</button>
+      </form>
     </div>
+  </div>
+</section>
 
-    <section class="feed">
-      <div class="card">
-        <div class="visual">▶</div>
-        <div class="card-content">
-          <b>Videos</b>
-          <p>Discover something new.</p>
-        </div>
+<section id="saved" class="tab hidden">
+  <h2>Saved items</h2>
+  <div id="savedList" class="grid"></div>
+</section>
+
+<section id="profile" class="tab hidden">
+  <div class="panel">
+    <h2>Your profile</h2>
+    <div id="profileInfo" class="muted">Sign in to view your profile.</div>
+    <form id="profileForm" class="hidden">
+      <label>Display name</label>
+      <input id="displayName" maxlength="60">
+      <label>Bio</label>
+      <textarea id="bio" maxlength="500"></textarea>
+      <button>Save profile</button>
+    </form>
+  </div>
+  <h2>Your posts</h2>
+  <div id="myPosts" class="grid"></div>
+</section>
+
+<section id="account" class="tab hidden">
+  <div class="panel">
+    <h2>Account</h2>
+    <div id="signedIn" class="hidden">
+      <p id="signedInText"></p>
+      <button class="secondary" onclick="signOut()">Sign out</button>
+    </div>
+    <div id="authForms">
+      <form id="signupForm">
+        <h3>Create an account</h3>
+        <label>Display name</label>
+        <input id="signupName" required maxlength="60">
+        <label>Email</label>
+        <input id="signupEmail" type="email" required>
+        <label>Password</label>
+        <input id="signupPassword" type="password" minlength="8" required>
+        <button>Create account</button>
+      </form>
+      <hr>
+      <form id="loginForm">
+        <h3>Sign in</h3>
+        <label>Email</label>
+        <input id="loginEmail" type="email" required>
+        <label>Password</label>
+        <input id="loginPassword" type="password" required>
+        <button>Sign in</button>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+const SUPABASE_URL = "https://fagewvviepnksynlnfbk.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_7HXR4WMmqYVlOIsmFDHEFw_lkio0aM9";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let currentUser = null, currentProfile = null, activeChat = null;
+
+const $ = id => document.getElementById(id);
+
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+}[c]));
+
+function status(message) {
+  $("status").textContent = message;
+}
+
+function showTab(tab) {
+  document.querySelectorAll(".tab").forEach(x => x.classList.add("hidden"));
+  $(tab).classList.remove("hidden");
+
+  document.querySelectorAll("nav button").forEach(x =>
+    x.classList.toggle("active", x.dataset.tab === tab)
+  );
+
+  if (tab === "home") loadFeed();
+  if (tab === "books") loadBooks();
+  if (tab === "messages") loadMessages();
+  if (tab === "saved") loadSaved();
+  if (tab === "profile") loadProfile();
+}
+
+async function uploadFile(file) {
+  if (!file) return null;
+
+  const allowed = ["image/", "video/"];
+
+  if (!allowed.some(x => file.type.startsWith(x))) {
+    throw new Error("Choose an image or video file.");
+  }
+
+  if (file.size > 50 * 1024 * 1024) {
+    throw new Error("File must be 50 MB or smaller.");
+  }
+
+  const path = currentUser.id + "/" +
+    crypto.randomUUID() + "-" +
+    file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+
+  const { error } = await db.storage
+    .from("vybe-media")
+    .upload(path, file, { upsert: false });
+
+  if (error) throw error;
+
+  return db.storage.from("vybe-media").getPublicUrl(path).data.publicUrl;
+}
+
+function cardHTML(item, kind = "post") {
+  const title = esc(item.title || item.post_type || "VYBE post");
+  const body = esc(item.content || item.description || "");
+  const media = item.media_url || item.cover_url;
+
+  const mediaHTML = media
+    ? `<img class="media" src="${esc(media)}" alt="">`
+    : `<div class="visual">${kind === "book" ? "▤" : "✦"}</div>`;
+
+  const author = esc(item.profiles?.username || item.username || "VYBE creator");
+
+  return `
+    <article class="card">
+      ${mediaHTML}
+      <div class="cardbody">
+        <div class="tag">${esc(kind === "book" ? (item.genre || "Book") : item.post_type || "Post")}</div>
+        <h3>${title}</h3>
+        <p>${body.slice(0,260)}${body.length > 260 ? "…" : ""}</p>
+        <p class="muted small">by ${author}</p>
+        ${kind === "post" ? `
+          <div class="actions">
+            <button class="secondary" onclick="likePost('${item.id}')">Like</button>
+            <button class="secondary" onclick="commentPost('${item.id}')">Comment</button>
+            <button class="secondary" onclick="savePost('${item.id}')">Save</button>
+            <button class="secondary" onclick="reportPost('${item.id}')">Report</button>
+          </div>
+        ` : `
+          <div class="actions">
+            <button onclick="openBook('${item.id}')">Read book</button>
+            <button class="secondary" onclick="saveBook('${item.id}')">Save</button>
+          </div>
+        `}
       </div>
-      <div class="card">
-        <div class="visual">✎</div>
-        <div class="card-content">
-          <b>Poetry & Words</b>
-          <p>Words worth sharing.</p>
-        </div>
+    </article>
+  `;
+}
+
+async function loadFeed() {
+  const { data, error } = await db.from("posts")
+    .select("*,profiles(username)")
+    .eq("published", true)
+    .order("created_at", { ascending: false })
+    .limit(60);
+
+  $("feed").innerHTML = error
+    ? `<p>${esc(error.message)}</p>`
+    : (data.length
+      ? data.map(x => cardHTML(x)).join("")
+      : "<p class='muted'>No posts yet. Be the first to create something.</p>");
+}
+
+async function loadBooks() {
+  const { data, error } = await db.from("books")
+    .select("*,profiles(username)")
+    .eq("published", true)
+    .order("created_at", { ascending: false });
+
+  $("bookList").innerHTML = error
+    ? esc(error.message)
+    : (data.length
+      ? data.map(x => cardHTML(x, "book")).join("")
+      : "<p class='muted'>No published books yet.</p>");
+}
+
+async function loadProfile() {
+  if (!currentUser) {
+    $("profileInfo").textContent = "Sign in to view your profile.";
+    return;
+  }
+
+  const { data } = await db.from("profiles")
+    .select("*")
+    .eq("id", currentUser.id)
+    .single();
+
+  currentProfile = data;
+
+  $("profileInfo").innerHTML =
+    `<b>@${esc(data?.username)}</b><p>${esc(data?.bio || "No bio yet.")}</p>`;
+
+  $("profileForm").classList.remove("hidden");
+  $("displayName").value = data?.display_name || "";
+  $("bio").value = data?.bio || "";
+
+  const { data: posts } = await db.from("posts")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false });
+
+  $("myPosts").innerHTML = (posts || []).map(x => cardHTML(x)).join("")
+    || "<p class='muted'>You haven't posted yet.</p>";
+}
+
+async function loadSaved() {
+  if (!currentUser) {
+    $("savedList").innerHTML = "<p>Sign in to see saved items.</p>";
+    return;
+  }
+
+  const { data } = await db.from("bookmarks")
+    .select("post_id,book_id")
+    .eq("user_id", currentUser.id);
+
+  const postIds = (data || []).map(x => x.post_id).filter(Boolean);
+  const bookIds = (data || []).map(x => x.book_id).filter(Boolean);
+
+  let html = "";
+
+  if (postIds.length) {
+    const r = await db.from("posts")
+      .select("*,profiles(username)")
+      .in("id", postIds);
+
+    html += (r.data || []).map(x => cardHTML(x)).join("");
+  }
+
+  if (bookIds.length) {
+    const r = await db.from("books")
+      .select("*,profiles(username)")
+      .in("id", bookIds);
+
+    html += (r.data || []).map(x => cardHTML(x, "book")).join("");
+  }
+
+  $("savedList").innerHTML = html || "<p class='muted'>Nothing saved yet.</p>";
+}
+
+async function requireLogin() {
+  if (!currentUser) {
+    status("Please sign in first.");
+    showTab("account");
+    return false;
+  }
+  return true;
+}
+
+async function likePost(id) {
+  if (!await requireLogin()) return;
+
+  const { data } = await db.from("likes")
+    .select("id")
+    .eq("user_id", currentUser.id)
+    .eq("post_id", id)
+    .maybeSingle();
+
+  const result = data
+    ? await db.from("likes").delete().eq("id", data.id)
+    : await db.from("likes").insert({ user_id: currentUser.id, post_id: id });
+
+  status(result.error
+    ? result.error.message
+    : (data ? "Like removed." : "Post liked."));
+}
+
+async function savePost(id) {
+  if (!await requireLogin()) return;
+
+  const r = await db.from("bookmarks")
+    .insert({ user_id: currentUser.id, post_id: id });
+
+  status(r.error?.code === "23505"
+    ? "Already saved."
+    : r.error?.message || "Post saved.");
+}
+
+async function saveBook(id) {
+  if (!await requireLogin()) return;
+
+  const r = await db.from("bookmarks")
+    .insert({ user_id: currentUser.id, book_id: id });
+
+  status(r.error?.message || "Book saved.");
+}
+
+async function commentPost(id) {
+  if (!await requireLogin()) return;
+
+  const text = prompt("Write your comment:");
+  if (!text?.trim()) return;
+
+  const r = await db.from("comments").insert({
+    user_id: currentUser.id,
+    post_id: id,
+    content: text.trim()
+  });
+
+  status(r.error?.message || "Comment added.");
+}
+
+async function reportPost(id) {
+  if (!await requireLogin()) return;
+
+  const reason = prompt("Why are you reporting this post?");
+  if (!reason?.trim()) return;
+
+  const r = await db.from("reports").insert({
+    reporter_id: currentUser.id,
+    post_id: id,
+    reason: reason.trim()
+  });
+
+  status(r.error?.message || "Report submitted.");
+}
+
+async function openBook(id) {
+  const { data: book, error } = await db.from("books")
+    .select("*,profiles(username)")
+    .eq("id", id)
+    .single();
+
+  if (error) {
+    status(error.message);
+    return;
+  }
+
+  const { data: chapters } = await db.from("chapters")
+    .select("*")
+    .eq("book_id", id)
+    .eq("published", true)
+    .order("chapter_number");
+
+  $("chapterArea").classList.remove("hidden");
+
+  $("chapterArea").innerHTML = `
+    <h2>${esc(book.title)}</h2>
+    <p class="muted">by @${esc(book.profiles?.username || "writer")} · ${esc(book.genre)}</p>
+    ${(chapters || []).map(c => `
+      <details>
+        <summary>${esc(c.title)}</summary>
+        <p style="white-space:pre-wrap">${esc(c.content)}</p>
+      </details>
+    `).join("") || "<p>No published chapters yet.</p>"}
+  `;
+}
+
+$("postForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!await requireLogin()) return;
+
+  try {
+    const file = $("postFile").files[0];
+    const url = await uploadFile(file);
+    const type = $("postType").value;
+
+    const r = await db.from("posts").insert({
+      user_id: currentUser.id,
+      post_type: type,
+      title: $("postTitle").value,
+      content: $("postContent").value,
+      media_url: url,
+      published: true
+    });
+
+    if (r.error) throw r.error;
+
+    e.target.reset();
+    status("Your post is published.");
+    showTab("home");
+  } catch (err) {
+    status(err.message || "Could not publish.");
+  }
+});
+
+$("bookForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!await requireLogin()) return;
+
+  try {
+    const cover = await uploadFile($("bookCover").files[0]);
+
+    const r = await db.from("books").insert({
+      user_id: currentUser.id,
+      title: $("bookTitle").value,
+      genre: $("bookGenre").value,
+      description: $("bookDescription").value,
+      cover_url: cover,
+      published: $("bookPublish").checked
+    });
+
+    if (r.error) throw r.error;
+
+    e.target.reset();
+    status("Book created. Add chapters from your book editor soon.");
+    showTab("books");
+  } catch (err) {
+    status(err.message || "Could not create book.");
+  }
+});
+
+$("signupForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const { data, error } = await db.auth.signUp({
+    email: $("signupEmail").value,
+    password: $("signupPassword").value,
+    options: {
+      data: { display_name: $("signupName").value }
+    }
+  });
+
+  if (error) {
+    status(error.message);
+    return;
+  }
+
+  status(data.session
+    ? "Account created."
+    : "Check your email to confirm your account, then sign in.");
+});
+
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const { error } = await db.auth.signInWithPassword({
+    email: $("loginEmail").value,
+    password: $("loginPassword").value
+  });
+
+  status(error?.message || "Signed in.");
+});
+
+async function signOut() {
+  await db.auth.signOut();
+  status("Signed out.");
+}
+
+$("profileForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const r = await db.from("profiles").update({
+    display_name: $("displayName").value,
+    bio: $("bio").value
+  }).eq("id", currentUser.id);
+
+  status(r.error?.message || "Profile updated.");
+  loadProfile();
+});
+
+$("requestForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!await requireLogin()) return;
+
+  const { data: person, error } = await db.from("profiles")
+    .select("id,username")
+    .eq("username", $("requestUsername").value.trim())
+    .single();
+
+  if (error) {
+    status("Couldn't find that username.");
+    return;
+  }
+
+  if (person.id === currentUser.id) {
+    status("You can't send yourself a request.");
+    return;
+  }
+
+  const r = await db.from("chat_requests").insert({
+    sender_id: currentUser.id,
+    receiver_id: person.id
+  });
+
+  status(r.error?.message || "Chat request sent.");
+  e.target.reset();
+  loadMessages();
+});
+
+async function loadMessages() {
+  if (!currentUser) {
+    $("requests").innerHTML = "Sign in to use messages.";
+    return;
+  }
+
+  const { data: requests, error } = await db.from("chat_requests")
+    .select("*,sender:profiles!chat_requests_sender_id_fkey(username),receiver:profiles!chat_requests_receiver_id_fkey(username)")
+    .or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    $("requests").textContent = error.message;
+    return;
+  }
+
+  const incoming = (requests || []).filter(x =>
+    x.receiver_id === currentUser.id && x.status === "pending"
+  );
+
+  $("requests").innerHTML = incoming.map(x => `
+    <div class="panel">
+      <b>Request from @${esc(x.sender?.username)}</b>
+      <div class="actions">
+        <button onclick="answerRequest('${x.id}','accepted')">Accept</button>
+        <button class="secondary" onclick="answerRequest('${x.id}','ignored')">Ignore</button>
+        <button class="danger" onclick="answerRequest('${x.id}','blocked')">Block</button>
       </div>
-      <div class="card">
-        <div class="visual">▧</div>
-        <div class="card-content">
-          <b>Inspiration</b>
-          <p>Collect your favourite ideas.</p>
-        </div>
-      </div>
-      <div class="card">
-        <div class="visual">?</div>
-        <div class="card-content">
-          <b>Q&A Corner</b>
-          <p>Ask. Answer. Discuss.</p>
-        </div>
-      </div>
-      <div class="card">
-        <div class="visual">♫</div>
-        <div class="card-content">
-          <b>Music & Lyrics</b>
-          <p>Explore creative expression.</p>
-        </div>
-      </div>
-      <div class="card">
-        <div class="visual">▤</div>
-        <div class="card-content">
-          <b>Articles</b>
-          <p>Read different perspectives.</p>
-        </div>
-      </div>
-    </section>
-  </main>
+    </div>
+  `).join("") || "<p class='muted'>No pending requests.</p>";
+
+  const accepted = (requests || []).filter(x => x.status === "accepted");
+
+  $("conversations").innerHTML = accepted.map(x => {
+    const other = x.sender_id === currentUser.id ? x.receiver : x.sender;
+
+    return `
+      <p>
+        <button class="secondary" onclick="openChat('${x.id}','@${esc(other?.username)}')">
+          Chat with @${esc(other?.username)}
+        </button>
+      </p>
+    `;
+  }).join("") || "<p class='muted'>No accepted conversations yet.</p>";
+}
+
+async function answerRequest(id, statusValue) {
+  const r = await db.from("chat_requests")
+    .update({ status: statusValue })
+    .eq("id", id)
+    .eq("receiver_id", currentUser.id);
+
+  status(r.error?.message || "Request updated.");
+  loadMessages();
+}
+
+async function openChat(id, title) {
+  activeChat = id;
+  $("chatTitle").textContent = title;
+  $("chatBox").classList.remove("hidden");
+  await refreshChat();
+}
+
+async function refreshChat() {
+  if (!activeChat) return;
+
+  const r = await db.from("messages")
+    .select("*,profiles(username)")
+    .eq("request_id", activeChat)
+    .order("created_at");
+
+  $("chatMessages").innerHTML = (r.data || []).map(m => `
+    <p><b>${esc(m.profiles?.username || "User")}:</b> ${esc(m.content)}</p>
+  `).join("") || "<p class='muted'>Start the conversation.</p>";
+}
+
+$("messageForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  if (!activeChat || !await requireLogin()) return;
+
+  const content = $("messageText").value.trim();
+  if (!content) return;
+
+  const r = await db.from("messages").insert({
+    request_id: activeChat,
+    sender_id: currentUser.id,
+    content
+  });
+
+  if (r.error) {
+    status(r.error.message);
+  } else {
+    $("messageText").value = "";
+    refreshChat();
+  }
+});
+
+$("search").addEventListener("keydown", e => {
+  if (e.key === "Enter") searchAll(e.target.value.trim());
+});
+
+async function searchAll(q) {
+  if (!q) return;
+
+  showTab("home");
+  const safe = q.replace(/[%_,]/g, " ");
+
+  const [p, b, u] = await Promise.all([
+    db.from("posts")
+      .select("*,profiles(username)")
+      .eq("published", true)
+      .or(`title.ilike.%${safe}%,content.ilike.%${safe}%`)
+      .limit(30),
+
+    db.from("books")
+      .select("*,profiles(username)")
+      .eq("published", true)
+      .or(`title.ilike.%${safe}%,description.ilike.%${safe}%`)
+      .limit(20),
+
+    db.from("profiles")
+      .select("username,display_name,bio")
+      .ilike("username", `%${safe}%`)
+      .limit(10)
+  ]);
+
+  $("feed").innerHTML = `
+    <div class="panel">
+      <h2>Search results for “${esc(q)}”</h2>
+      <b>People</b>
+      <p>${(u.data || []).map(x => "@" + esc(x.username)).join(" · ") || "No matching usernames."}</p>
+    </div>
+  ` +
+  (p.data || []).map(x => cardHTML(x)).join("") +
+  (b.data || []).map(x => cardHTML(x, "book")).join("");
+}
+
+db.auth.getSession().then(({ data }) =>
+  setSession(data.session?.user || null)
+);
+
+db.auth.onAuthStateChange((_event, session) =>
+  setSession(session?.user || null)
+);
+
+async function setSession(user) {
+  currentUser = user;
+  const logged = !!user;
+
+  $("accountBtn").textContent = logged ? "Account" : "Sign in";
+
+  $("authForms").classList.toggle("hidden", logged);
+  $("signedIn").classList.toggle("hidden", !logged);
+  $("signedInText").textContent = logged ? "Signed in as " + user.email : "";
+
+  $("postForm").classList.toggle("hidden", !logged);
+  $("bookForm").classList.toggle("hidden", !logged);
+
+  $("needLoginPost").classList.toggle("hidden", logged);
+  $("needLoginBook").classList.toggle("hidden", logged);
+
+  if (logged) {
+    const r = await db.from("profiles")
+      .select("*")
+      .eq("id", user.id)
+      .single();
+
+    currentProfile = r.data;
+    loadProfile();
+  }
+
+  loadFeed();
+}
+</script>
 </body>
 </html>
