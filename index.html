@@ -2,345 +2,943 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VYBE — Your world. Your expression.</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--bg:#241914;--surface:#30231d;--surface2:#3c2b23;--ink:#f7eee7;--muted:#c6b2a5;--accent:#a97855;--accent2:#d5ad8c;--line:#594235;--tile-radius:20px;--shadow:0 10px 30px rgba(0,0,0,.16)}
-*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;transition:background .2s,color .2s}button,.btn{border:0;border-radius:22px;padding:10px 15px;background:var(--accent);color:white;cursor:pointer;font-weight:700;transition:filter .15s,transform .15s}button:hover{filter:brightness(1.08)}button.secondary{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}button.danger{background:#8e3948}button:disabled{opacity:.5;cursor:not-allowed}
-header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);padding:12px 4%;display:flex;align-items:center;gap:14px}.logo{font-size:27px;font-weight:950;letter-spacing:3px;color:var(--ink);flex-shrink:0}.search{flex:1;min-width:80px;padding:13px 19px;border:1px solid var(--line);border-radius:28px;background:var(--surface2);color:var(--ink);font-size:14px}
-main{max-width:1280px;margin:auto;padding:24px 4% 110px}.welcome{margin:10px 0 22px}.welcome h1{font-size:clamp(27px,4vw,42px);letter-spacing:-1.2px;margin:0 0 5px}.welcome p,.muted{color:var(--muted)}nav{display:flex;gap:8px;overflow:auto;padding:8px 0 18px;scrollbar-width:none}nav button,.category-tabs button{white-space:nowrap;background:var(--surface);color:var(--muted);border:1px solid var(--line)}nav button.active,.category-tabs button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px;margin:0 0 18px;box-shadow:var(--shadow)}h2{font-size:22px;letter-spacing:-.4px;margin:0 0 14px}h3{margin:0 0 8px}p{line-height:1.55}.spread{display:flex;justify-content:space-between;align-items:center;gap:10px}.category-tabs,.profile-tabs{display:flex;gap:8px;overflow:auto;padding:8px 0 18px;scrollbar-width:none}.category-tabs button,.profile-tabs button{border-radius:20px;padding:9px 15px}.profile-tabs button{white-space:nowrap;background:var(--surface2);color:var(--muted);border:1px solid var(--line)}.profile-tabs button.active{background:var(--accent);color:#fff}
-.grid{columns:3 230px;column-gap:15px}.card{display:inline-block;width:100%;break-inside:avoid;margin:0 0 15px;background:var(--surface);border:1px solid var(--line);border-radius:var(--tile-radius);overflow:hidden;box-shadow:var(--shadow)}.cardbody{padding:14px 15px}.visual{min-height:175px;background:var(--surface2);display:grid;place-items:center;font-size:38px;color:var(--accent2)}.card img,.media{display:block;width:100%;max-height:460px;object-fit:cover;background:var(--surface2)}.media-video{display:block;width:100%;max-height:460px;background:#050505}.tag{font-size:11px;color:var(--accent2);font-weight:800;text-transform:uppercase;letter-spacing:1px}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.actions button{font-size:12px;padding:8px 11px}
-input,textarea,select{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:12px;font:inherit;background:var(--surface2);color:var(--ink);margin:5px 0 12px}textarea{min-height:100px;resize:vertical}label{font-size:13px;font-weight:700}.hidden{display:none!important}.small{font-size:12px}.upload-hint{font-size:12px;color:var(--muted);margin-top:-7px;margin-bottom:12px}#status{padding:10px 5%;background:var(--surface2);color:var(--ink);font-size:13px;border-bottom:1px solid var(--line)}
-.profile-hero{background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:24px;margin-bottom:16px}.profile-head{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.avatar{width:92px;height:92px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-size:32px;font-weight:900;color:white;overflow:hidden}.profile-meta{flex:1;min-width:180px}.profile-meta h2{margin:0 0 2px}.profile-handle{color:var(--muted);font-size:14px}.profile-stats{display:flex;gap:20px;margin-top:12px;color:var(--muted);font-size:13px}.profile-searchrow{display:flex;gap:9px;align-items:center;margin:18px 0}.profile-searchrow input{margin:0}.theme-options{display:flex;gap:10px;flex-wrap:wrap}.theme-choice{width:40px;height:40px;border-radius:50%;border:3px solid var(--surface);outline:1px solid var(--line);padding:0}.theme-choice[aria-pressed="true"]{outline:3px solid var(--accent2)}.theme-choice span{display:block;width:100%;height:100%;border-radius:50%}.setting-row{display:grid;grid-template-columns:1fr minmax(140px,220px);gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.creator-banner{border:1px solid var(--line);background:var(--surface2);border-radius:15px;padding:14px;margin:12px 0}
-.top-actions{margin-left:auto;display:flex;gap:8px}.icon-btn{width:42px;height:42px;padding:0;border-radius:50%;font-size:21px;background:var(--surface2);color:var(--ink);border:1px solid var(--line)}.search-screen-input{width:100%;padding:15px 18px;border-radius:28px;background:var(--surface2);border:1px solid var(--line);color:var(--ink);font:inherit;margin:8px 0 18px}.grid .cardbody p,.grid .cardbody .tag{display:none}.section-tabs{display:flex;gap:20px;overflow:auto;white-space:nowrap;padding:8px 2px 16px;scrollbar-width:none}.section-tabs button{background:none;color:var(--muted);border:0;border-radius:0;padding:8px 2px;font-size:15px}.section-tabs button.active{color:var(--ink);border-bottom:2px solid var(--accent2)}.screen-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 18px}.screen-head h1{font-size:25px;margin:0}.add-book{width:100%;min-height:74px;border:1px dashed var(--accent2);background:var(--surface);color:var(--ink);border-radius:16px;font-size:16px;text-align:left;padding:18px;margin:0 0 18px}.add-book strong{font-size:26px;vertical-align:middle;margin-right:10px}.text-feed{display:grid;gap:12px}.text-post{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}.text-post h3{font-size:18px}.text-post p{white-space:pre-wrap}.editor-screen{max-width:760px;margin:0 auto}.editor-screen .panel{margin-top:12px}.back-btn{background:transparent;color:var(--ink);padding:8px 0}.bottom-nav{position:fixed;z-index:50;left:50%;bottom:10px;transform:translateX(-50%);width:min(520px,calc(100% - 22px));display:flex;align-items:center;justify-content:space-around;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 95%,transparent);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:28px;box-shadow:0 10px 35px rgba(0,0,0,.25)}.bottom-nav button{border:0}.bottom-link{background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px;min-width:58px;padding:5px 8px}.bottom-link span{font-size:22px;line-height:1.1}.bottom-link small{font-size:10px}.bottom-link.active{color:var(--accent2);background:transparent}.create-fab{width:52px;height:48px;border-radius:17px!important;font-size:30px;line-height:1;padding:0!important}
-@media(max-width:760px){header{padding:11px 4%;gap:10px}.search{display:none}main{padding:16px 4% 120px}.grid{columns:2 145px;column-gap:9px}.card{margin-bottom:9px}.cardbody{padding:10px}.profile-head{align-items:flex-start}.setting-row{grid-template-columns:1fr}.welcome h1{font-size:28px}.profile-hero{padding:18px}.bottom-nav{bottom:7px}}
-@media(max-width:390px){.grid{columns:2 125px}.cardbody p{font-size:13px}.bottom-link{min-width:48px}}
+:root {
+  --bg:#241914;
+  --surface:#30231d;
+  --surface2:#3c2b23;
+  --ink:#f7eee7;
+  --muted:#c6b2a5;
+  --accent:#a97855;
+  --accent2:#d5ad8c;
+  --line:#594235;
+  --radius:20px;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.5 Arial,sans-serif;
+}
+button,input,textarea,select {font:inherit}
+button {
+  border:0;border-radius:22px;padding:11px 16px;
+  background:var(--accent);color:white;font-weight:bold;
+  cursor:pointer;
+}
+button:active {transform:scale(.97)}
+button.secondary {
+  background:var(--surface2);color:var(--ink);
+  border:1px solid var(--line);
+}
+header {
+  position:sticky;top:0;z-index:10;
+  background:var(--bg);border-bottom:1px solid var(--line);
+  padding:14px 5%;display:flex;align-items:center;
+  justify-content:space-between;
+}
+.logo {font-size:27px;font-weight:900;letter-spacing:4px}
+main {max-width:1100px;margin:auto;padding:18px 4% 110px}
+.hidden {display:none!important}
+.muted {color:var(--muted)}
+.section-tabs {
+  display:flex;gap:22px;overflow:auto;
+  padding:12px 0 18px;white-space:nowrap;
+}
+.section-tabs button {
+  background:none;color:var(--muted);
+  border-radius:0;padding:8px 2px;
+}
+.section-tabs button.active {
+  color:var(--ink);border-bottom:2px solid var(--accent2);
+}
+.grid {
+  columns:3 220px;column-gap:13px;
+}
+.card {
+  display:inline-block;width:100%;break-inside:avoid;
+  margin-bottom:13px;background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;
+}
+.card img,.card video {
+  width:100%;display:block;max-height:420px;object-fit:cover;
+}
+.card-body {padding:13px}
+.card h3 {margin:4px 0}
+.card p {white-space:pre-wrap}
+.tag {
+  color:var(--accent2);font-size:11px;
+  text-transform:uppercase;letter-spacing:1px;
+}
+.actions {display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.actions button {font-size:12px;padding:8px 11px}
+.panel {
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:20px;padding:18px;margin-bottom:16px;
+}
+input,textarea,select {
+  display:block;width:100%;padding:13px;margin:7px 0 14px;
+  border-radius:12px;border:1px solid var(--line);
+  background:var(--surface2);color:var(--ink);
+}
+textarea {min-height:130px}
+label {font-weight:bold;font-size:13px}
+.screen-head {
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin:12px 0 18px;
+}
+.screen-head h1 {font-size:24px}
+.text-feed {display:grid;gap:12px}
+.text-post {
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:17px;padding:16px;
+}
+.text-post p {white-space:pre-wrap}
+.add-book {
+  width:100%;text-align:left;padding:20px;
+  border:1px dashed var(--accent2);
+  background:var(--surface);color:var(--ink);
+  border-radius:16px;margin-bottom:18px;
+}
+.profile-hero {
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:23px;padding:20px;margin-bottom:17px;
+}
+.avatar {
+  width:85px;height:85px;border-radius:50%;
+  background:var(--accent);display:grid;place-items:center;
+  font-size:30px;font-weight:bold;
+}
+.profile-head {display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.profile-meta {flex:1}
+.profile-meta h2 {margin:0}
+.profile-stats {display:flex;gap:18px;color:var(--muted);font-size:13px}
+.bottom-nav {
+  position:fixed;z-index:30;bottom:8px;left:50%;
+  transform:translateX(-50%);
+  width:min(520px,calc(100% - 20px));
+  display:flex;justify-content:space-around;align-items:center;
+  padding:9px 8px calc(9px + env(safe-area-inset-bottom));
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:25px;box-shadow:0 8px 30px #0005;
+}
+.bottom-link {
+  background:none;color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;
+  min-width:55px;padding:5px;
+}
+.bottom-link span {font-size:22px}
+.bottom-link small {font-size:10px}
+.bottom-link.active {color:var(--accent2)}
+.create-fab {
+  width:48px;height:46px;border-radius:15px;
+  font-size:27px;padding:0;
+}
+.theme-options {display:flex;gap:12px;flex-wrap:wrap}
+.theme-choice {
+  width:40px;height:40px;border-radius:50%;
+  border:3px solid var(--surface);
+}
+.status {padding:10px;color:var(--accent2);font-size:13px}
+@media(max-width:700px) {
+  main {padding:14px 4% 110px}
+  .grid {columns:2 140px;column-gap:9px}
+  .card {margin-bottom:9px}
+  .card-body {padding:10px}
+  .bottom-link {min-width:45px}
+}
 </style>
 </head>
+
 <body>
+
 <header>
   <div class="logo">VYBE<span style="color:var(--accent2)">.</span></div>
-  <div class="top-actions"><button class="icon-btn" aria-label="Messages" onclick="showTab('messages')">✉</button></div>
+  <button class="secondary" type="button" onclick="navigate('messages')">✉</button>
 </header>
-<div id="status" class="hidden" aria-live="polite"></div>
+
+<div id="status" class="status" aria-live="polite"></div>
+
 <main>
-<nav class="bottom-nav" id="nav" aria-label="Main navigation">
-<button class="bottom-link active" data-tab="home" onclick="showTab('home')"><span>⌂</span><small>Home</small></button>
-<button class="bottom-link" data-tab="searchPage" onclick="showTab('searchPage')"><span>⌕</span><small>Search</small></button>
-<button class="create-fab" aria-label="Create" onclick="openCreate()">＋</button>
-<button class="bottom-link" data-tab="profile" onclick="showTab('profile')"><span>○</span><small>Profile</small></button>
-<button class="bottom-link" data-tab="settings" onclick="showTab('settings')"><span>⚙</span><small>Settings</small></button>
-</nav>
-<section id="searchPage" class="tab hidden"><div class="screen-head"><h1>Search</h1></div><input id="search" class="search-screen-input" placeholder="Search posts, books and people…" onkeydown="if(event.key==='Enter')searchAll(this.value.trim())"></section>
-<section id="home" class="tab">
-  <div class="section-tabs" aria-label="VYBE sections">
-    <button class="active" onclick="showTab('home',this)">For You</button>
-    <button onclick="showTab('books',this)">▣ Books</button>
-    <button onclick="showTab('articles',this)">▤ Articles</button>
-    <button onclick="showTab('poetry',this)">♧ Poetry</button>
+
+<!-- HOME -->
+<section id="home" class="page">
+  <div class="section-tabs">
+    <button class="active" onclick="navigate('home')">For You</button>
+    <button onclick="navigate('books')">▣ Books</button>
+    <button onclick="navigate('articles')">▤ Articles</button>
+    <button onclick="navigate('poetry')">♧ Poetry</button>
   </div>
-  <div id="feed" class="grid"><p class="muted">Loading…</p></div>
+  <div id="feed" class="grid">
+    <p class="muted">Your feed will appear here.</p>
+  </div>
 </section>
 
-<section id="books" class="tab hidden">
-  <div class="screen-head"><h1>▣ Books &amp; Stories</h1></div>
-  <button class="add-book" onclick="openBookEditorScreen()"><strong>＋</strong> Add a book</button>
+<!-- SEARCH -->
+<section id="searchPage" class="page hidden">
+  <h1>Search</h1>
+  <input id="searchInput" placeholder="Search VYBE..." oninput="searchPosts(this.value)">
+  <div id="searchResults" class="grid"></div>
+</section>
+
+<!-- BOOKS -->
+<section id="books" class="page hidden">
+  <div class="screen-head">
+    <h1>▣ Books & Stories</h1>
+  </div>
+  <button class="add-book" onclick="openEditor('book')">＋ Add a book</button>
   <div id="bookList" class="text-feed"></div>
-  <div class="panel hidden editor-screen" id="bookEditor"><button class="back-btn" onclick="closeBookEditorScreen()">← Back to books</button><h2>Add a book</h2><div id="needLoginBook" class="muted">Sign in to write a book.</div>
-    <form id="bookForm" class="hidden"><label>Book title</label><input id="bookTitle" required maxlength="160" placeholder="Title"><label>Genre</label><select id="bookGenre"><option>Fiction</option><option>Fantasy</option><option>Mystery</option><option>Romance</option><option>Memoir</option><option>Non-fiction</option><option>Other</option></select><label>About this book</label><textarea id="bookDescription" placeholder="A short introduction…"></textarea><label>Cover image (optional)</label><input id="bookCover" type="file" accept="image/*"><label><input id="bookPublish" type="checkbox" style="width:auto" checked> Publish book</label><button type="submit">Publish book</button></form>
+  <div id="bookEditor" class="panel hidden">
+    <h2>Add a book</h2>
+    <form id="bookForm">
+      <label>Book title</label>
+      <input id="bookTitle" required>
+      <label>Genre</label>
+      <select id="bookGenre">
+        <option>Fiction</option>
+        <option>Fantasy</option>
+        <option>Mystery</option>
+        <option>Romance</option>
+        <option>Memoir</option>
+        <option>Non-fiction</option>
+        <option>Other</option>
+      </select>
+      <label>About this book</label>
+      <textarea id="bookDescription"></textarea>
+      <button type="submit">Publish book</button>
+      <button type="button" class="secondary" onclick="closeEditor('book')">Cancel</button>
+    </form>
   </div>
-  <div id="chapterArea" class="panel hidden"></div>
 </section>
 
-<section id="articles" class="tab hidden">
- <div class="screen-head"><h1>▤ Articles</h1><button onclick="openWritingEditor('article')">＋ Write</button></div>
- <div id="articleFeed" class="text-feed"></div>
- <div id="articleEditor" class="panel editor-screen hidden"><button class="back-btn" onclick="closeWritingEditor('article')">← Back to articles</button><h2>Write an article</h2><form id="articleForm"><label>Title</label><input id="articleTitle" required maxlength="140"><label>Article</label><textarea id="articleContent" rows="12" required placeholder="Start writing…"></textarea><button type="submit">Publish article</button></form></div>
+<!-- ARTICLES -->
+<section id="articles" class="page hidden">
+  <div class="screen-head">
+    <h1>▤ Articles</h1>
+    <button onclick="openEditor('article')">＋ Write</button>
+  </div>
+  <div id="articleEditor" class="panel hidden">
+    <h2>Write an article</h2>
+    <form id="articleForm">
+      <label>Title</label>
+      <input id="articleTitle" required>
+      <label>Article</label>
+      <textarea id="articleContent" required></textarea>
+      <button type="submit">Publish article</button>
+      <button type="button" class="secondary" onclick="closeEditor('article')">Cancel</button>
+    </form>
+  </div>
+  <div id="articleFeed" class="text-feed"></div>
 </section>
 
-<section id="poetry" class="tab hidden">
- <div class="screen-head"><h1>♧ Poetry</h1><button onclick="openWritingEditor('poem')">＋ Write</button></div>
- <div id="poetryFeed" class="text-feed"></div>
- <div id="poetryEditor" class="panel editor-screen hidden"><button class="back-btn" onclick="closeWritingEditor('poem')">← Back to poetry</button><h2>Write poetry</h2><form id="poetryForm"><label>Title (optional)</label><input id="poetryTitle" maxlength="140"><label>Your poem</label><textarea id="poetryContent" rows="9" required placeholder="Write your poem…"></textarea><button type="submit">Publish poem</button></form></div>
+<!-- POETRY -->
+<section id="poetry" class="page hidden">
+  <div class="screen-head">
+    <h1>♧ Poetry</h1>
+    <button onclick="openEditor('poetry')">＋ Write</button>
+  </div>
+  <div id="poetryEditor" class="panel hidden">
+    <h2>Write poetry</h2>
+    <form id="poetryForm">
+      <label>Title (optional)</label>
+      <input id="poetryTitle">
+      <label>Your poem</label>
+      <textarea id="poetryContent" required></textarea>
+      <button type="submit">Publish poem</button>
+      <button type="button" class="secondary" onclick="closeEditor('poetry')">Cancel</button>
+    </form>
+  </div>
+  <div id="poetryFeed" class="text-feed"></div>
 </section>
 
-<section id="messages" class="tab hidden">
-  <div class="panel"><h2>Chat requests</h2><p class="muted small">Only accept requests from people you want to talk to. You can ignore or block requests.</p>
-    <form id="requestForm"><label>Send a chat request to username</label><input id="requestUsername" placeholder="e.g. user_…" required><button>Send request</button></form>
-    <div id="requests"></div>
+<!-- PROFILE -->
+<section id="profile" class="page hidden">
+  <div class="profile-hero">
+    <div class="profile-head">
+      <div class="avatar" id="avatar">V</div>
+      <div class="profile-meta">
+        <h2 id="profileName">Your profile</h2>
+        <div class="muted" id="profileHandle">@yourusername</div>
+        <div class="profile-stats">
+          <span id="postCount">0 posts</span>
+          <span>VYBE creator</span>
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="panel"><h2>Your conversations</h2><div id="conversations"></div><div id="chatBox" class="hidden"><h3 id="chatTitle">Conversation</h3><div id="chatMessages"></div><form id="messageForm"><input id="messageText" maxlength="3000" placeholder="Write a message…" required><button>Send</button></form></div></div>
-</section>
 
-<section id="saved" class="tab hidden"><h2>Saved items</h2><div id="savedList" class="grid"></div></section>
-
-<section id="profile" class="tab hidden">
-  <div class="profile-hero"><div class="profile-head"><div class="avatar" id="profileAvatar">V</div><div class="profile-meta"><h2 id="profileName">Your profile</h2><div class="profile-handle" id="profileHandle">@yourusername</div><div id="profileInfo" class="muted">Sign in to view your profile.</div><div class="profile-stats"><span id="pinCount">0 pins</span><span id="boardCount">0 boards</span></div></div><button onclick="toggleProfileEditor()" class="secondary">Edit profile</button></div>
-    <div class="profile-searchrow"><input id="profileSearch" placeholder="Search your saved ideas…" oninput="searchMyPins(this.value)"><button class="secondary" onclick="openCreate()">＋</button></div>
-    <form id="profileForm" class="hidden"><label>Display name</label><input id="displayName" maxlength="60" placeholder="The name people see"><label>Username</label><input id="profileUsername" maxlength="24" placeholder="your_unique_username" autocomplete="username"><p class="small muted">Your username is unique and appears with an @ in your profile.</p><label>Bio</label><textarea id="bio" maxlength="500"></textarea><button>Save profile</button></form>
-  </div>
-  <div class="panel"><div class="spread"><h2>Your creative space</h2><span class="tag">PUBLISH FROM HERE</span></div>
-    <div class="profile-tabs"><button class="active" data-profile-type="all" onclick="filterProfile('all',this)">All</button><button data-profile-type="media" onclick="filterProfile('media',this)">Pictures &amp; Videos</button><button data-profile-type="poem" onclick="filterProfile('poem',this)">Poetry</button><button data-profile-type="article" onclick="filterProfile('article',this)">Articles</button></div>
-    <div id="myPosts" class="grid"><p class="muted">Your posts will appear here.</p></div>
-  </div>
-  <div class="panel"><h2>Create something</h2><p class="muted">Share a picture, video, poem or article.</p>
-    <div id="needLoginPost" class="muted">Sign in to publish.</div>
-    <form id="postForm" class="hidden">
-      <label>What are you sharing?</label><select id="postType"><option value="image">Picture</option><option value="video">Video</option><option value="article">Article</option><option value="poem">Poetry</option><option value="question">Q&amp;A question</option><option value="board">Inspiration</option><option value="text">Text post</option></select>
-      <label>Title</label><input id="postTitle" maxlength="140" placeholder="Give it a title">
-      <label>Your content</label><textarea id="postContent" placeholder="Share your thoughts or ideas…"></textarea>
-      <label id="fileLabel">Add a picture or video (optional)</label><input id="postFile" type="file" accept="image/*,video/*">
-      <p class="upload-hint">Pictures and videos you publish here will also appear in the For You feed.</p><div id="filePreview" class="small muted"></div>
-      <button type="submit">Publish to VYBE</button>
+  <div class="panel">
+    <h2>Edit profile</h2>
+    <form id="profileForm">
+      <label>Display name</label>
+      <input id="displayName" placeholder="Your display name">
+      <label>Username</label>
+      <input id="username" placeholder="yourusername">
+      <label>Bio</label>
+      <textarea id="bio" placeholder="Tell people about yourself"></textarea>
+      <button type="submit">Save profile</button>
     </form>
   </div>
 
+  <div class="screen-head">
+    <h2>Your posts</h2>
+    <button onclick="openEditor('post')">＋ Create</button>
+  </div>
+
+  <div id="postEditor" class="panel hidden">
+    <h2>Create a post</h2>
+    <form id="postForm">
+      <label>What are you sharing?</label>
+      <select id="postType">
+        <option value="text">Text post</option>
+        <option value="image">Picture</option>
+        <option value="video">Video</option>
+        <option value="poem">Poetry</option>
+        <option value="article">Article</option>
+      </select>
+      <label>Title</label>
+      <input id="postTitle">
+      <label>Your content</label>
+      <textarea id="postContent"></textarea>
+      <label>Picture or video (optional)</label>
+      <input id="postFile" type="file" accept="image/*,video/*">
+      <button type="submit">Publish to VYBE</button>
+      <button type="button" class="secondary" onclick="closeEditor('post')">Cancel</button>
+    </form>
+  </div>
+
+  <div id="myPosts" class="grid"></div>
 </section>
 
-<section id="settings" class="tab hidden">
- <div class="screen-head"><h1>Settings</h1></div>
-   <div class="panel"><h2>Your appearance</h2><p class="muted">Choose a complete colour palette for VYBE. It changes the page, cards, menus, navigation and buttons together.</p>
-    <div class="setting-row"><div><b>Full-app theme</b><p class="muted small">Every part of the app changes together.</p></div><span class="small muted">Personal to your account</span></div>
-    <div class="setting-row"><div><b>Colour theme</b><p class="muted small">Choose the accent colour across your VYBE.</p></div><div class="theme-options" id="themeOptions">
-      <button class="theme-choice" data-theme="brown" aria-label="Brown" onclick="setTheme('brown')"><span style="background:#a97855"></span></button><button class="theme-choice" data-theme="cream" aria-label="Cream" onclick="setTheme('cream')"><span style="background:#d6b995"></span></button><button class="theme-choice" data-theme="wine" aria-label="Wine" onclick="setTheme('wine')"><span style="background:#a74365"></span></button><button class="theme-choice" data-theme="blue" aria-label="Blue" onclick="setTheme('blue')"><span style="background:#3977c8"></span></button><button class="theme-choice" data-theme="yellow" aria-label="Yellow" onclick="setTheme('yellow')"><span style="background:#c99a25"></span></button><button class="theme-choice" data-theme="purple" aria-label="Purple" onclick="setTheme('purple')"><span style="background:#8862c7"></span></button><button class="theme-choice" data-theme="green" aria-label="Green" onclick="setTheme('green')"><span style="background:#438b70"></span></button><button class="theme-choice" data-theme="rose" aria-label="Rose" onclick="setTheme('rose')"><span style="background:#d46f91"></span></button>
-    </div></div>
-    <div class="setting-row"><div><b>Card shape</b><p class="muted small">Choose the corners of your feed tiles.</p></div><select id="tileChoice" onchange="setTileShape(this.value)"><option value="20">Rounded</option><option value="8">Soft square</option><option value="2">Square</option><option value="28">Extra rounded</option></select></div>
+<!-- SETTINGS -->
+<section id="settings" class="page hidden">
+  <h1>Settings</h1>
+  <div class="panel">
+    <h2>Appearance</h2>
+    <p class="muted">Choose your VYBE colour theme.</p>
+    <div class="theme-options">
+      <button class="theme-choice" style="background:#a97855" onclick="setTheme('brown')"></button>
+      <button class="theme-choice" style="background:#e8d9c5" onclick="setTheme('cream')"></button>
+      <button class="theme-choice" style="background:#a74365" onclick="setTheme('wine')"></button>
+      <button class="theme-choice" style="background:#3977c8" onclick="setTheme('blue')"></button>
+      <button class="theme-choice" style="background:#c99a25" onclick="setTheme('yellow')"></button>
+      <button class="theme-choice" style="background:#8862c7" onclick="setTheme('purple')"></button>
+      <button class="theme-choice" style="background:#438b70" onclick="setTheme('green')"></button>
+      <button class="theme-choice" style="background:#d46f91" onclick="setTheme('rose')"></button>
+    </div>
   </div>
- <div class="panel"><h2>Account</h2><div id="settingsAccount"></div><button class="secondary" id="settingsAuthBtn" onclick="showTab(currentUser?'account':'account')">Account &amp; sign in</button></div>
+
+  <div class="panel">
+    <h2>Account</h2>
+    <div id="accountStatus">You are not signed in.</div>
+    <button onclick="navigate('account')">Sign in / Create account</button>
+    <button class="secondary" onclick="signOut()">Sign out</button>
+  </div>
 </section>
 
-<section id="account" class="tab hidden">
-  <div class="panel"><h2>Account</h2><div id="creatorBanner" class="creator-banner hidden"><b>VYBE Creator account</b><p class="small">This is the main creator account configured for VYBE.</p><p class="small">Use Creator Studio to review your profile and posts.</p><button onclick="showTab('profile')">Open Creator Studio</button></div><div id="signedIn" class="hidden"><p id="signedInText"></p><button class="secondary" onclick="signOut()">Sign out</button></div>
-    <div id="authForms"><form id="signupForm"><h3>Create an account</h3><label>Display name</label><input id="signupName" required maxlength="60" placeholder="Your display name"><label>Username</label><input id="signupUsername" required maxlength="24" pattern="[A-Za-z0-9_]+" placeholder="your_unique_username"><p class="small muted">Letters, numbers and underscores only. This becomes your @username.</p><label>Email</label><input id="signupEmail" type="email" required><label>Password</label><input id="signupPassword" type="password" minlength="8" required><button>Create account</button></form>
-    <hr><form id="loginForm"><h3>Sign in</h3><label>Email</label><input id="loginEmail" type="email" required><label>Password</label><input id="loginPassword" type="password" required><button>Sign in</button></form></div>
+<!-- ACCOUNT -->
+<section id="account" class="page hidden">
+  <div class="panel">
+    <h2>Create an account</h2>
+    <form id="signupForm">
+      <label>Display name</label>
+      <input id="signupName" required>
+      <label>Username</label>
+      <input id="signupUsername" required>
+      <label>Email</label>
+      <input id="signupEmail" type="email" required>
+      <label>Password</label>
+      <input id="signupPassword" type="password" required minlength="6">
+      <button type="submit">Create account</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h2>Sign in</h2>
+    <form id="loginForm">
+      <label>Email</label>
+      <input id="loginEmail" type="email" required>
+      <label>Password</label>
+      <input id="loginPassword" type="password" required>
+      <button type="submit">Sign in</button>
+    </form>
   </div>
 </section>
+
+<!-- MESSAGES -->
+<section id="messages" class="page hidden">
+  <h1>Messages</h1>
+  <div class="panel">
+    <p class="muted">Messaging will be available when the messaging tables and permissions are configured.</p>
+  </div>
+</section>
+
 </main>
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="bottom-nav">
+  <button class="bottom-link active" data-page="home" onclick="navigate('home')">
+    <span>⌂</span><small>Home</small>
+  </button>
+  <button class="bottom-link" data-page="searchPage" onclick="navigate('searchPage')">
+    <span>⌕</span><small>Search</small>
+  </button>
+  <button class="create-fab" onclick="openEditor('post')">＋</button>
+  <button class="bottom-link" data-page="profile" onclick="navigate('profile')">
+    <span>○</span><small>Profile</small>
+  </button>
+  <button class="bottom-link" data-page="settings" onclick="navigate('settings')">
+    <span>⚙</span><small>Settings</small>
+  </button>
+</nav>
+
 <script>
+/* SUPABASE CONNECTION */
 const SUPABASE_URL = "https://fagewvviepnksynlnfbk.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_7HXR4WMmqYVlOIsmFDHEFw_lkio0aM9";
-// After creating your creator account, paste its Supabase User ID here.
-// Do not put your email address in public website code.
-// This only controls the creator label; database permissions still require RLS.
-const CREATOR_USER_ID = "YOUR_CREATOR_USER_ID_HERE";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-let currentUser = null, currentProfile = null, activeChat = null;
+const SUPABASE_KEY = "sb_publishable_7HXR4WMmqYVlOIsmFDHEFw_lkio0aM9";
+
+const db = window.supabase
+  ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)
+  : null;
+
+let currentUser = null;
+let posts = [];
+let books = [];
 
 const $ = id => document.getElementById(id);
-const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function status(message){$("status").textContent=message;$("status").classList.remove("hidden");setTimeout(()=>$("status").classList.add("hidden"),3500)}
-function showTab(tab,sourceButton){
- document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));
- if($(tab))$(tab).classList.remove("hidden");
- document.querySelectorAll(".bottom-nav [data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));
- document.querySelectorAll(".section-tabs button").forEach(x=>x.classList.remove("active"));
- if(sourceButton)sourceButton.classList.add("active");
- if(tab==="home")loadFeed(); if(tab==="books")loadBooks(); if(tab==="messages")loadMessages();
- if(tab==="articles")loadWritingFeed("article"); if(tab==="poetry")loadWritingFeed("poem");
- if(tab==="saved")loadSaved(); if(tab==="profile"){loadProfile();loadPreferences();}
- if(tab==="settings"){loadPreferences();renderSettingsAccount();}
+
+function status(message) {
+  $("status").textContent = message || "";
 }
 
-const palettes={
- brown:{bg:"#241914",surface:"#30231d",surface2:"#3c2b23",ink:"#f7eee7",muted:"#c6b2a5",line:"#594235",accent:"#a97855",accent2:"#d5ad8c"},
- cream:{bg:"#f2e8d9",surface:"#fff9f0",surface2:"#e8d9c5",ink:"#38291f",muted:"#806b59",line:"#d7c5ae",accent:"#a97855",accent2:"#76533c"},
- wine:{bg:"#21151b",surface:"#2c1d25",surface2:"#3a2631",ink:"#f8edf2",muted:"#c7acb8",line:"#553746",accent:"#a74365",accent2:"#d98aa5"},
- blue:{bg:"#151c29",surface:"#202b3d",surface2:"#2b3a51",ink:"#eef4ff",muted:"#afbed5",line:"#3b4d68",accent:"#3977c8",accent2:"#83b5f2"},
- yellow:{bg:"#282315",surface:"#39301d",surface2:"#4a3d25",ink:"#fff7df",muted:"#d3c39a",line:"#665632",accent:"#c99a25",accent2:"#f0cc68"},
- purple:{bg:"#211a2a",surface:"#2e243b",surface2:"#3b2e4d",ink:"#f5efff",muted:"#c4b4d8",line:"#55436b",accent:"#8862c7",accent2:"#c0a5ed"},
- green:{bg:"#17231f",surface:"#20312b",surface2:"#2c4037",ink:"#eff8f2",muted:"#b3c9bc",line:"#40594c",accent:"#438b70",accent2:"#8bc5a8"},
- rose:{bg:"#2a1c22",surface:"#39252e",surface2:"#4a303b",ink:"#fff0f4",muted:"#d4b6c1",line:"#644451",accent:"#d46f91",accent2:"#f0a1ba"}
+function navigate(page) {
+  document.querySelectorAll(".page").forEach(section => {
+    section.classList.add("hidden");
+  });
+
+  const target = $(page);
+  if (!target) {
+    status("Page not found: " + page);
+    return;
+  }
+
+  target.classList.remove("hidden");
+
+  document.querySelectorAll(".bottom-link").forEach(button => {
+    button.classList.toggle("active",button.dataset.page === page);
+  });
+
+  if (page === "books") loadBooks();
+  if (page === "articles") loadWriting("article");
+  if (page === "poetry") loadWriting("poem");
+  if (page === "profile") loadProfile();
+  if (page === "home") loadFeed();
+}
+
+function openEditor(type) {
+  if (!currentUser) {
+    status("Please sign in before publishing.");
+    navigate("account");
+    return;
+  }
+
+  const editor = $(type + "Editor");
+  if (editor) {
+    editor.classList.remove("hidden");
+    editor.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+}
+
+function closeEditor(type) {
+  const editor = $(type + "Editor");
+  if (editor) editor.classList.add("hidden");
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g,char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#039;"
+  })[char]);
+}
+
+/* THEMES */
+const themes = {
+  brown:{
+    bg:"#241914",surface:"#30231d",surface2:"#3c2b23",
+    ink:"#f7eee7",muted:"#c6b2a5",accent:"#a97855",
+    accent2:"#d5ad8c",line:"#594235"
+  },
+  cream:{
+    bg:"#f3eadf",surface:"#fff9f0",surface2:"#e8d9c5",
+    ink:"#38291f",muted:"#806b59",accent:"#a97855",
+    accent2:"#76533c",line:"#d7c5ae"
+  },
+  wine:{
+    bg:"#21151b",surface:"#2c1d25",surface2:"#3a2631",
+    ink:"#f8edf2",muted:"#c7acb8",accent:"#a74365",
+    accent2:"#d98aa5",line:"#553746"
+  },
+  blue:{
+    bg:"#151c29",surface:"#202b3d",surface2:"#2b3a51",
+    ink:"#eef4ff",muted:"#afbed5",accent:"#3977c8",
+    accent2:"#83b5f2",line:"#3b4d68"
+  },
+  yellow:{
+    bg:"#282315",surface:"#39301d",surface2:"#4a3d25",
+    ink:"#fff7df",muted:"#d3c39a",accent:"#c99a25",
+    accent2:"#f0cc68",line:"#665632"
+  },
+  purple:{
+    bg:"#211a2a",surface:"#2e243b",surface2:"#3b2e4d",
+    ink:"#f5efff",muted:"#c4b4d8",accent:"#8862c7",
+    accent2:"#c0a5ed",line:"#55436b"
+  },
+  green:{
+    bg:"#17231f",surface:"#20312b",surface2:"#2c4037",
+    ink:"#eff8f2",muted:"#b3c9bc",accent:"#438b70",
+    accent2:"#8bc5a8",line:"#40594c"
+  },
+  rose:{
+    bg:"#2a1c22",surface:"#39252e",surface2:"#4a303b",
+    ink:"#fff0f4",muted:"#d4b6c1",accent:"#d46f91",
+    accent2:"#f0a1ba",line:"#644451"
+  }
 };
-function preferenceKey(){return "vybe-preferences-"+(currentUser?.id||"guest");}
-function loadPreferences(){let prefs={theme:"brown",tile:"20"};try{prefs={...prefs,...JSON.parse(localStorage.getItem(preferenceKey())||"{}")} }catch(e){}applyPreferences(prefs);}
-function savePreferences(prefs){localStorage.setItem(preferenceKey(),JSON.stringify(prefs));}
-function applyPreferences(p){const palette=palettes[p.theme]||palettes.brown;for(const key of ["bg","surface","surface2","ink","muted","line","accent","accent2"])document.documentElement.style.setProperty("--"+key,palette[key]);document.documentElement.style.setProperty("--tile-radius",(p.tile||"20")+"px");document.body.dataset.mode="theme";$("tileChoice").value=p.tile||"20";document.querySelectorAll(".theme-choice").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.theme===(p.theme||"brown"))));}
-function currentPreferences(){try{return {...{theme:"brown",tile:"20"},...JSON.parse(localStorage.getItem(preferenceKey())||"{}")} }catch(e){return {theme:"brown",tile:"20"};}}
-function setTheme(theme){const p=currentPreferences();p.theme=theme;savePreferences(p);applyPreferences(p);}
-function setTileShape(tile){const p=currentPreferences();p.tile=tile;savePreferences(p);applyPreferences(p);}
-function focusSearch(){showTab("searchPage");setTimeout(()=>$("search").focus(),80);}
-function openCreate(){if(!currentUser){status("Sign in to create on VYBE.");showTab("account");return;}const choice=prompt("What would you like to create? Type: post, article, poetry, or book");if(!choice)return;const c=choice.toLowerCase();if(c.includes("book")){showTab("books");openBookEditorScreen();}else if(c.includes("article")){showTab("articles");openWritingEditor("article");}else if(c.includes("poet")){showTab("poetry");openWritingEditor("poem");}else{showTab("profile");setTimeout(()=>{$("postForm").scrollIntoView({behavior:"smooth",block:"center"});$("postTitle").focus();},100);}}
-function openBookEditorScreen(){if(!currentUser){showTab("account");return;}$("bookEditor").classList.remove("hidden");$("bookForm").classList.remove("hidden");}
-function closeBookEditorScreen(){$("bookEditor").classList.add("hidden");}
-function openWritingEditor(type){if(!currentUser){showTab("account");return;}const id=type==="article"?"articleEditor":"poetryEditor";$(id).classList.remove("hidden");}
-function closeWritingEditor(type){$(type==="article"?"articleEditor":"poetryEditor").classList.add("hidden");}
-function renderSettingsAccount(){$("settingsAccount").innerHTML=currentUser?`<p>Signed in as ${esc(currentUser.email||"")}</p><button class="danger" onclick="signOut()">Sign out</button>`:`<p>You are not signed in.</p><button onclick="showTab('account')">Sign in / Sign up</button>`;$ ("settingsAuthBtn").classList.toggle("hidden",!!currentUser);}
-function searchMyPins(q){const term=q.trim().toLowerCase();const rows=profileRows.filter(x=>!term||String(x.title||"").toLowerCase().includes(term)||String(x.content||"").toLowerCase().includes(term));$("myPosts").innerHTML=rows.length?rows.map(x=>cardHTML(x)).join(""):"<p class='muted'>No matching pins.</p>";}
 
-async function uploadFile(file){
- if(!file)return null;
- const allowed=["image/","video/"];
- if(!allowed.some(x=>file.type.startsWith(x)))throw new Error("Choose an image or video file.");
- if(file.size>50*1024*1024)throw new Error("File must be 50 MB or smaller.");
- const path=currentUser.id+"/"+crypto.randomUUID()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
- const {error}=await db.storage.from("vybe-media").upload(path,file,{upsert:false});
- if(error)throw error;
- return db.storage.from("vybe-media").getPublicUrl(path).data.publicUrl;
+function setTheme(name) {
+  const theme = themes[name] || themes.brown;
+  Object.entries(theme).forEach(([key,value]) => {
+    document.documentElement.style.setProperty("--"+key,value);
+  });
+  localStorage.setItem("vybe-theme",name);
 }
-function cardHTML(item,kind="post"){
- const title=esc(item.title||item.post_type||"VYBE post"), body=esc(item.content||item.description||"");
- const media=item.media_url||item.cover_url;
- const isVideo=kind==="post" && (item.post_type==="video" || (media && /\.(mp4|webm|mov)(\?|$)/i.test(media)));
- const mediaHTML=media?(isVideo?`<video class="media-video" src="${esc(media)}" controls playsinline preload="metadata"></video>`:`<img class="media" src="${esc(media)}" alt="${title}">`):`<div class="visual">${kind==="book"?"▤":"✦"}</div>`;
- const author=esc(item.profiles?.username||item.username||"VYBE creator");
- return `<article class="card">${mediaHTML}<div class="cardbody"><div class="tag">${esc(kind==="book"?(item.genre||"Book"):item.post_type||"Post")}</div><h3>${title}</h3><p>${body.slice(0,260)}${body.length>260?"…":""}</p><p class="muted small">by ${author}</p>${kind==="post"?`<div class="actions"><button class="secondary" onclick="likePost('${item.id}')">Like</button><button class="secondary" onclick="commentPost('${item.id}')">Comment</button><button class="secondary" onclick="savePost('${item.id}')">Save</button><button class="secondary" onclick="reportPost('${item.id}')">Report</button></div>`:`<div class="actions"><button onclick="openBook('${item.id}')">Read book</button><button class="secondary" onclick="saveBook('${item.id}')">Save</button></div>`}</div></article>`;
-}
-let feedRows=[];let profileRows=[];
-async function loadFeed(){
- const {data,error}=await db.from("posts").select("*,profiles(username)").eq("published",true).order("created_at",{ascending:false}).limit(80);
- feedRows=data||[];if(error){$("feed").innerHTML=`<p>${esc(error.message)}</p>`;return;}renderFeed("all");
-}
-function renderFeed(category){const rows=category==="all"?feedRows:feedRows.filter(x=>x.post_type===category);$("feed").innerHTML=rows.length?rows.map(x=>cardHTML(x)).join(""):"<p class='muted'>Nothing here yet. Check back soon.</p>";}
-function filterFeed(category,button){document.querySelectorAll(".category-tabs button").forEach(x=>x.classList.remove("active"));button.classList.add("active");renderFeed(category);}
-function filterProfile(type,button){document.querySelectorAll(".profile-tabs button").forEach(x=>x.classList.remove("active"));button.classList.add("active");const rows=type==="all"?profileRows:type==="media"?profileRows.filter(x=>["image","video"].includes(x.post_type)):profileRows.filter(x=>x.post_type===type);$("myPosts").innerHTML=rows.length?rows.map(x=>cardHTML(x)).join(""):"<p class='muted'>No posts in this section yet.</p>";}
-async function loadWritingFeed(type){const target=type==="article"?"articleFeed":"poetryFeed";const r=await db.from("posts").select("*,profiles(username)").eq("published",true).eq("post_type",type).order("created_at",{ascending:false}).limit(80);$(target).innerHTML=r.error?`<p>${esc(r.error.message)}</p>`:(r.data||[]).map(x=>textPostHTML(x)).join("")||"<p class='muted'>Nothing here yet.</p>";}
-function textPostHTML(item){return `<article class="text-post"><div class="small muted">@${esc(item.profiles?.username||"creator")}</div><h3>${esc(item.title||"")}</h3><p>${esc(item.content||"")}</p><div class="actions"><button class="secondary" onclick="likePost('${item.id}')">Like</button><button class="secondary" onclick="commentPost('${item.id}')">Comment</button></div></article>`;}
-async function publishWriting(type){if(!await requireLogin())return;const article=type==="article",title=$(article?"articleTitle":"poetryTitle").value.trim(),content=$(article?"articleContent":"poetryContent").value.trim();if(!content)return;const r=await db.from("posts").insert({user_id:currentUser.id,post_type:type,title,content,published:true});if(r.error){status(r.error.message);return;}$(article?"articleForm":"poetryForm").reset();closeWritingEditor(type);status("Published.");loadWritingFeed(type);}
-$("articleForm").addEventListener("submit",e=>{e.preventDefault();publishWriting("article")});
-$("poetryForm").addEventListener("submit",e=>{e.preventDefault();publishWriting("poem")});
 
-function startPost(type){
- if(!currentUser){status("Sign in to publish.");showTab("account");return;}
- showTab("profile");$("postType").value=type;updateUploadControl();$("postTitle").focus();
-} 
-function updateUploadControl(){
- const type=$("postType").value, file=$("postFile");
- if(type==="image"){file.accept="image/*";$("fileLabel").textContent="Choose an image";}
- else if(type==="video"){file.accept="video/*";$("fileLabel").textContent="Choose a video";}
- else {file.accept="image/*,video/*";$("fileLabel").textContent="Add an image or video (optional)";}
+setTheme(localStorage.getItem("vybe-theme") || "brown");
+
+/* AUTHENTICATION */
+async function signUp(event) {
+  event.preventDefault();
+  if (!db) return status("Database connection unavailable.");
+
+  const username = $("signupUsername").value.trim().toLowerCase().replace(/^@/,"");
+
+  if (!/^[a-z0-9_]{3,24}$/.test(username)) {
+    return status("Username must be 3–24 characters using letters, numbers or underscores.");
+  }
+
+  const {data,error} = await db.auth.signUp({
+    email:$("signupEmail").value.trim(),
+    password:$("signupPassword").value,
+    options:{
+      data:{
+        display_name:$("signupName").value.trim(),
+        username
+      }
+    }
+  });
+
+  if (error) return status(error.message);
+  status(data.session ? "Account created!" : "Check your email to confirm your account.");
 }
-async function loadBooks(){
- const {data,error}=await db.from("books").select("*,profiles(username)").eq("published",true).order("created_at",{ascending:false});
- $("bookList").innerHTML=error?esc(error.message):(data.length?data.map(x=>`<article class="text-post"><div class="spread"><div><div class="small muted">${esc(x.genre||"Book")} · @${esc(x.profiles?.username||"writer")}</div><h3>${esc(x.title)}</h3><p>${esc(x.description||"")}</p></div>${x.cover_url?`<img src="${esc(x.cover_url)}" alt="" style="width:76px;height:100px;object-fit:cover;border-radius:10px">`:"<span style='font-size:32px'>▣</span>"}</div><button onclick="openBook('${x.id}')">Read</button></article>`).join(""):"<p class='muted'>No books yet.</p>");
+
+async function signIn(event) {
+  event.preventDefault();
+  if (!db) return status("Database connection unavailable.");
+
+  const {error} = await db.auth.signInWithPassword({
+    email:$("loginEmail").value.trim(),
+    password:$("loginPassword").value
+  });
+
+  if (error) return status(error.message);
+  status("Signed in successfully.");
 }
-async function loadProfile(){
- if(!currentUser){$("profileInfo").textContent="Sign in to view your profile.";$("myPosts").innerHTML="";return;}
- const {data}=await db.from("profiles").select("*").eq("id",currentUser.id).single();currentProfile=data;
- const name=data?.display_name||data?.username||"Your profile";$("profileName").textContent=name;$("profileHandle").textContent="@"+(data?.username||"choose_username");$("profileAvatar").textContent=(name.trim()[0]||"V").toUpperCase();
- $("profileInfo").innerHTML=`<b>@${esc(data?.username||"creator")}</b><p>${esc(data?.bio||"Add a little about yourself.")}</p>`;
- $("profileForm").classList.add("hidden");$("displayName").value=data?.display_name||"";$("profileUsername").value=data?.username||"";$("bio").value=data?.bio||"";
- const r=await db.from("posts").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});profileRows=r.data||[];$("pinCount").textContent=profileRows.length+" pins";filterProfile("all",document.querySelector('.profile-tabs button[data-profile-type="all"]'));
-} 
-function toggleProfileEditor(){if(!currentUser){showTab("account");return;}$("profileForm").classList.toggle("hidden");}
-function toggleBookEditor(){if(!currentUser){status("Sign in to write a book.");showTab("account");return;}$("bookEditor").classList.toggle("hidden");}
-async function loadSaved(){
- if(!currentUser){$("savedList").innerHTML="<p>Sign in to see saved items.</p>";return}
- const {data}=await db.from("bookmarks").select("post_id,book_id").eq("user_id",currentUser.id);
- const postIds=(data||[]).map(x=>x.post_id).filter(Boolean), bookIds=(data||[]).map(x=>x.book_id).filter(Boolean);
- let html="";
- if(postIds.length){const r=await db.from("posts").select("*,profiles(username)").in("id",postIds);html+=(r.data||[]).map(x=>cardHTML(x)).join("")}
- if(bookIds.length){const r=await db.from("books").select("*,profiles(username)").in("id",bookIds);html+=(r.data||[]).map(x=>cardHTML(x,"book")).join("")}
- $("savedList").innerHTML=html||"<p class='muted'>Nothing saved yet.</p>";
+
+async function signOut() {
+  if (!db) return;
+  const {error} = await db.auth.signOut();
+  status(error ? error.message : "Signed out.");
 }
-async function requireLogin(){if(!currentUser){status("Please sign in first.");showTab("account");return false}return true}
-async function likePost(id){
- if(!await requireLogin())return;
-   const {data}=await db.from("likes").select("id").eq("user_id",currentUser.id).eq("post_id",id).maybeSingle();
- const result=data?await db.from("likes").delete().eq("id",data.id):await db.from("likes").insert({user_id:currentUser.id,post_id:id});
- status(result.error?result.error.message:(data?"Like removed.":"Post liked."));
+
+async function updateSession(user) {
+  currentUser = user || null;
+
+  $("accountStatus").textContent = currentUser
+    ? "Signed in as " + currentUser.email
+    : "You are not signed in.";
+
+  if (currentUser) {
+    await ensureProfile();
+    loadProfile();
+    loadFeed();
+  }
 }
-async function savePost(id){if(!await requireLogin())return;const r=await db.from("bookmarks").insert({user_id:currentUser.id,post_id:id});status(r.error?.code==="23505"?"Already saved.":r.error?.message||"Post saved.");}
-async function saveBook(id){if(!await requireLogin())return;const r=await db.from("bookmarks").insert({user_id:currentUser.id,book_id:id});status(r.error?.message||"Book saved.");}
-async function commentPost(id){
- if(!await requireLogin())return;const text=prompt("Write your comment:");if(!text?.trim())return;
- const r=await db.from("comments").insert({user_id:currentUser.id,post_id:id,content:text.trim()});status(r.error?.message||"Comment added.");
+
+async function ensureProfile() {
+  if (!currentUser || !db) return;
+
+  const {data} = await db.from("profiles")
+    .select("*").eq("id",currentUser.id).maybeSingle();
+
+  if (!data) {
+    const meta = currentUser.user_metadata || {};
+    await db.from("profiles").insert({
+      id:currentUser.id,
+      display_name:meta.display_name || currentUser.email.split("@")[0],
+      username:meta.username || ("member_" + currentUser.id.replace(/-/g,"").slice(0,8))
+    });
+  }
 }
-async function reportPost(id){
- if(!await requireLogin())return;const reason=prompt("Why are you reporting this post?");if(!reason?.trim())return;
- const r=await db.from("reports").insert({reporter_id:currentUser.id,post_id:id,reason:reason.trim()});status(r.error?.message||"Report submitted.");
+
+/* FEED */
+async function loadFeed() {
+  if (!db) {
+    $("feed").innerHTML = "<p class='muted'>Connect to the internet to load VYBE.</p>";
+    return;
+  }
+
+  const {data,error} = await db.from("posts")
+    .select("*,profiles(username,display_name)")
+    .eq("published",true)
+    .order("created_at",{ascending:false})
+    .limit(60);
+
+  if (error) {
+    $("feed").innerHTML = "<p class='muted'>"+escapeHTML(error.message)+"</p>";
+    return;
+  }
+
+  posts = data || [];
+  $("feed").innerHTML = posts.length
+    ? posts.map(postCard).join("")
+    : "<p class='muted'>Nothing here yet. Be the first to post!</p>";
 }
-async function openBook(id){
- const {data:book,error}=await db.from("books").select("*,profiles(username)").eq("id",id).single();if(error){status(error.message);return}
- const {data:chapters}=await db.from("chapters").select("*").eq("book_id",id).eq("published",true).order("chapter_number");
- $("chapterArea").classList.remove("hidden");
- $("chapterArea").innerHTML=`<h2>${esc(book.title)}</h2><p class="muted">by @${esc(book.profiles?.username||"writer")} · ${esc(book.genre)}</p>${(chapters||[]).map(c=>`<details><summary>${esc(c.title)}</summary><p style="white-space:pre-wrap">${esc(c.content)}</p></details>`).join("")||"<p>No published chapters yet.</p>"}`;
+
+function postCard(post) {
+  const media = post.media_url || "";
+  const video = post.post_type === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(media);
+  let visual = "";
+
+  if (media) {
+    visual = video
+      ? `<video src="${escapeHTML(media)}" controls playsinline></video>`
+      : `<img src="${escapeHTML(media)}" alt="">`;
+  } else {
+    visual = `<div style="padding:35px;text-align:center;font-size:35px">✦</div>`;
+  }
+
+  return `
+    <article class="card">
+      ${visual}
+      <div class="card-body">
+        <div class="tag">${escapeHTML(post.post_type || "Post")}</div>
+        <h3>${escapeHTML(post.title || "VYBE post")}</h3>
+        <p>${escapeHTML(post.content || "")}</p>
+        <div class="muted small">@${escapeHTML(post.profiles?.username || "creator")}</div>
+        <div class="actions">
+          <button class="secondary" onclick="likePost('${post.id}')">Like</button>
+          <button class="secondary" onclick="commentPost('${post.id}')">Comment</button>
+          <button class="secondary" onclick="savePost('${post.id}')">Save</button>
+        </div>
+      </div>
+    </article>`;
 }
-$("postForm").addEventListener("submit",async e=>{
- e.preventDefault();if(!await requireLogin())return;
- try{const file=$("postFile").files[0],type=$("postType").value;
- if((type==="image"||type==="video")&&!file)throw new Error(type==="image"?"Choose an image before publishing.":"Choose a video before publishing.");
- if(type==="image"&&file&&!file.type.startsWith("image/"))throw new Error("Please choose an image file.");
- if(type==="video"&&file&&!file.type.startsWith("video/"))throw new Error("Please choose a video file.");
- const url=await uploadFile(file);
- const r=await db.from("posts").insert({user_id:currentUser.id,post_type:type,title:$("postTitle").value,content:$("postContent").value,media_url:url,published:true});
- if(r.error)throw r.error;e.target.reset();$("filePreview").textContent="";status("Your post is published.");showTab("home");
- }catch(err){status(err.message||"Could not publish.");}
-});
-$("bookForm").addEventListener("submit",async e=>{
- e.preventDefault();if(!await requireLogin())return;
- try{const cover=await uploadFile($("bookCover").files[0]);const r=await db.from("books").insert({user_id:currentUser.id,title:$("bookTitle").value,genre:$("bookGenre").value,description:$("bookDescription").value,cover_url:cover,published:$("bookPublish").checked});
- if(r.error)throw r.error;e.target.reset();status("Book created. Add chapters from your book editor soon.");showTab("books");
- }catch(err){status(err.message||"Could not create book.");}
-});
-$("signupForm").addEventListener("submit",async e=>{
- e.preventDefault();const username=$("signupUsername").value.trim().toLowerCase().replace(/^@/,"");if(!/^[a-z0-9_]{3,24}$/.test(username)){status("Username must be 3–24 characters: letters, numbers or underscores.");return;}const {data,error}=await db.auth.signUp({email:$("signupEmail").value,password:$("signupPassword").value,options:{data:{display_name:$("signupName").value.trim(),username:$("signupUsername").value.trim().toLowerCase().replace(/^@/,"")}}});
- if(error){status(error.message);return}status(data.session?"Account created.":"Check your email to confirm your account, then sign in.");
-});
-$("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();const {error}=await db.auth.signInWithPassword({email:$("loginEmail").value,password:$("loginPassword").value});status(error?.message||"Signed in.");
-});
-async function signOut(){await db.auth.signOut();status("Signed out.");}
-$("profileForm").addEventListener("submit",async e=>{
- e.preventDefault();const username=$("profileUsername").value.trim().toLowerCase().replace(/^@/,"");if(!/^[a-z0-9_]{3,24}$/.test(username)){status("Username must be 3–24 characters: letters, numbers or underscores.");return;}const r=await db.from("profiles").update({display_name:$("displayName").value.trim(),username,bio:$("bio").value}).eq("id",currentUser.id);status(r.error?.message||"Profile updated.");if(!r.error)loadProfile();
-});
-$("requestForm").addEventListener("submit",async e=>{
- e.preventDefault();if(!await requireLogin())return;
- const {data:person,error}=await db.from("profiles").select("id,username").eq("username",$("requestUsername").value.trim()).single();
- if(error){status("Couldn't find that username.");return}if(person.id===currentUser.id){status("You can't send yourself a request.");return}
- const r=await db.from("chat_requests").insert({sender_id:currentUser.id,receiver_id:person.id});status(r.error?.message||"Chat request sent.");e.target.reset();loadMessages();
-});
-async function loadMessages(){
- if(!currentUser){$("requests").innerHTML="Sign in to use messages.";return}
- const {data:requests,error}=await db.from("chat_requests").select("*,sender:profiles!chat_requests_sender_id_fkey(username),receiver:profiles!chat_requests_receiver_id_fkey(username)").or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`).order("created_at",{ascending:false});
- if(error){$("requests").textContent=error.message;return}
- const incoming=(requests||[]).filter(x=>x.receiver_id===currentUser.id&&x.status==="pending");
- $("requests").innerHTML=incoming.map(x=>`<div class="panel"><b>Request from @${esc(x.sender?.username)}</b><div class="actions"><button onclick="answerRequest('${x.id}','accepted')">Accept</button><button class="secondary" onclick="answerRequest('${x.id}','ignored')">Ignore</button><button class="danger" onclick="answerRequest('${x.id}','blocked')">Block</button></div></div>`).join("")||"<p class='muted'>No pending requests.</p>";
- const accepted=(requests||[]).filter(x=>x.status==="accepted");
- $("conversations").innerHTML=accepted.map(x=>{const other=x.sender_id===currentUser.id?x.receiver:x.sender;return `<p><button class="secondary" onclick="openChat('${x.id}','@${esc(other?.username)}')">Chat with @${esc(other?.username)}</button></p>`}).join("")||"<p class='muted'>No accepted conversations yet.</p>";
+
+/* PUBLISH POSTS */
+async function publishPost(event) {
+  event.preventDefault();
+
+  if (!currentUser) {
+    status("Please sign in first.");
+    return navigate("account");
+  }
+
+  const file = $("postFile").files[0];
+  let mediaURL = null;
+
+  try {
+    if (file) {
+      if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) {
+        throw new Error("Choose an image or video.");
+      }
+
+      const path = currentUser.id + "/" + Date.now() + "-" +
+        file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+
+      const {error:uploadError} = await db.storage
+        .from("vybe-media")
+        .upload(path,file);
+
+      if (uploadError) throw uploadError;
+
+      mediaURL = db.storage.from("vybe-media").getPublicUrl(path).data.publicUrl;
+    }
+
+    const {error} = await db.from("posts").insert({
+      user_id:currentUser.id,
+      post_type:$("postType").value,
+      title:$("postTitle").value.trim(),
+      content:$("postContent").value.trim(),
+      media_url:mediaURL,
+      published:true
+    });
+
+    if (error) throw error;
+
+    $("postForm").reset();
+    closeEditor("post");
+    status("Your post has been published!");
+    navigate("home");
+
+  } catch(error) {
+    status(error.message || "Could not publish your post.");
+  }
 }
-async function answerRequest(id,statusValue){const r=await db.from("chat_requests").update({status:statusValue}).eq("id",id).eq("receiver_id",currentUser.id);status(r.error?.message||"Request updated.");loadMessages();}
-async function openChat(id,title){
- activeChat=id;$("chatTitle").textContent=title;$("chatBox").classList.remove("hidden");await refreshChat();
+
+/* BOOKS */
+async function loadBooks() {
+  if (!db) return;
+
+  const {data,error} = await db.from("books")
+    .select("*,profiles(username)")
+    .eq("published",true)
+    .order("created_at",{ascending:false});
+
+  if (error) {
+    $("bookList").innerHTML = `<p>${escapeHTML(error.message)}</p>`;
+    return;
+  }
+
+  books = data || [];
+
+  $("bookList").innerHTML = books.length
+    ? books.map(book => `
+      <article class="text-post">
+        <div class="tag">${escapeHTML(book.genre || "Book")}</div>
+        <h3>${escapeHTML(book.title)}</h3>
+        <p>${escapeHTML(book.description || "")}</p>
+        <div class="muted">@${escapeHTML(book.profiles?.username || "writer")}</div>
+      </article>
+    `).join("")
+    : "<p class='muted'>No books yet. Add the first one!</p>";
 }
-async function refreshChat(){
- if(!activeChat)return;const r=await db.from("messages").select("*,profiles(username)").eq("request_id",activeChat).order("created_at");
- $("chatMessages").innerHTML=(r.data||[]).map(m=>`<p><b>${esc(m.profiles?.username||"User")}:</b> ${esc(m.content)}</p>`).join("")||"<p class='muted'>Start the conversation.</p>";
+
+async function publishBook(event) {
+  event.preventDefault();
+
+  if (!currentUser) return navigate("account");
+
+  const {error} = await db.from("books").insert({
+    user_id:currentUser.id,
+    title:$("bookTitle").value.trim(),
+    genre:$("bookGenre").value,
+    description:$("bookDescription").value.trim(),
+    published:true
+  });
+
+  if (error) return status(error.message);
+
+  $("bookForm").reset();
+  closeEditor("book");
+  status("Your book has been published!");
+  loadBooks();
 }
-$("messageForm").addEventListener("submit",async e=>{
- e.preventDefault();if(!activeChat||!await requireLogin())return;const content=$("messageText").value.trim();if(!content)return;
- const r=await db.from("messages").insert({request_id:activeChat,sender_id:currentUser.id,content});if(r.error)status(r.error.message);else{$("messageText").value="";refreshChat();}
-});
-$("search").addEventListener("keydown",e=>{if(e.key==="Enter")searchAll(e.target.value.trim())});
-async function searchAll(q){
- if(!q)return;showTab("home");const safe=q.replace(/[%_,]/g," ");
- const [p,b,u]=await Promise.all([
- db.from("posts").select("*,profiles(username)").eq("published",true).or(`title.ilike.%${safe}%,content.ilike.%${safe}%`).limit(30),
- db.from("books").select("*,profiles(username)").eq("published",true).or(`title.ilike.%${safe}%,description.ilike.%${safe}%`).limit(20),
- db.from("profiles").select("username,display_name,bio").ilike("username",`%${safe}%`).limit(10)
- ]);
- $("feed").innerHTML=`<div class="panel"><h2>Search results for “${esc(q)}”</h2><b>People</b><p>${(u.data||[]).map(x=>"@"+esc(x.username)).join(" · ")||"No matching usernames."}</p></div>`+
- (p.data||[]).map(x=>cardHTML(x)).join("")+(b.data||[]).map(x=>cardHTML(x,"book")).join("");
+
+/* ARTICLES AND POETRY */
+async function loadWriting(type) {
+  if (!db) return;
+
+  const target = type === "article" ? "articleFeed" : "poetryFeed";
+
+  const {data,error} = await db.from("posts")
+    .select("*,profiles(username)")
+    .eq("published",true)
+    .eq("post_type",type)
+    .order("created_at",{ascending:false});
+
+  if (error) {
+    $(target).innerHTML = `<p>${escapeHTML(error.message)}</p>`;
+    return;
+  }
+
+  $(target).innerHTML = (data || []).map(item => `
+    <article class="text-post">
+      <div class="muted">@${escapeHTML(item.profiles?.username || "creator")}</div>
+      <h3>${escapeHTML(item.title || "")}</h3>
+      <p>${escapeHTML(item.content || "")}</p>
+      <div class="actions">
+        <button class="secondary" onclick="likePost('${item.id}')">Like</button>
+        <button class="secondary" onclick="commentPost('${item.id}')">Comment</button>
+      </div>
+    </article>
+  `).join("") || "<p class='muted'>Nothing here yet.</p>";
 }
-$("postType").addEventListener("change",updateUploadControl);
-$("postFile").addEventListener("change",()=>{const f=$("postFile").files[0];$("filePreview").textContent=f?"Selected: "+f.name:"No file selected.";});
-updateUploadControl();
-db.auth.getSession().then(({data})=>setSession(data.session?.user||null));
-db.auth.onAuthStateChange((_event,session)=>setSession(session?.user||null));
-async function setSession(user){
- currentUser=user;const logged=!!user;
- const oldAccountButton=$("accountBtn");if(oldAccountButton)oldAccountButton.classList.toggle("hidden",logged);
- $("authForms").classList.toggle("hidden",logged);$("signedIn").classList.add("hidden");
- $("signedInText").textContent=logged?"Signed in as "+user.email:"";
- const isCreator=logged && CREATOR_USER_ID!=="YOUR_CREATOR_USER_ID_HERE" && user.id===CREATOR_USER_ID;
- $("creatorBanner").classList.toggle("hidden",!isCreator);
- $("postForm").classList.toggle("hidden",!logged);$("bookForm").classList.toggle("hidden",!logged);
- $("needLoginPost").classList.toggle("hidden",logged);$("needLoginBook").classList.toggle("hidden",logged);
- loadPreferences();
- renderSettingsAccount();if(logged){const meta=user.user_metadata||{};let r=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();if(!r.data){await db.from("profiles").insert({id:user.id,display_name:meta.display_name||user.email?.split("@")[0]||"VYBE user",username:meta.username||("member_"+user.id.replace(/-/g,"").slice(0,8))});}else if(!r.data.username&&meta.username){await db.from("profiles").update({username:meta.username,display_name:r.data.display_name||meta.display_name}).eq("id",user.id);}const profileResult=await db.from("profiles").select("*").eq("id",user.id).single();currentProfile=profileResult.data;loadProfile();}
- loadFeed();
+
+async function publishWriting(type,event) {
+  event.preventDefault();
+
+  if (!currentUser) return navigate("account");
+
+  const article = type === "article";
+  const title = $(article ? "articleTitle" : "poetryTitle").value.trim();
+  const content = $(article ? "articleContent" : "poetryContent").value.trim();
+
+  const {error} = await db.from("posts").insert({
+    user_id:currentUser.id,
+    post_type:type,
+    title,
+    content,
+    published:true
+  });
+
+  if (error) return status(error.message);
+
+  $(article ? "articleForm" : "poetryForm").reset();
+  closeEditor(type);
+  status("Published successfully!");
+  loadWriting(type);
 }
+
+/* PROFILE */
+async function loadProfile() {
+  if (!currentUser || !db) return;
+
+  const {data:profile} = await db.from("profiles")
+    .select("*").eq("id",currentUser.id).maybeSingle();
+
+  if (profile) {
+    $("profileName").textContent = profile.display_name || "Your profile";
+    $("profileHandle").textContent = "@" + (profile.username || "yourusername");
+    $("displayName").value = profile.display_name || "";
+    $("username").value = profile.username || "";
+    $("bio").value = profile.bio || "";
+    $("avatar").textContent = (profile.display_name || "V").charAt(0).toUpperCase();
+  }
+
+  const {data,error} = await db.from("posts")
+    .select("*").eq("user_id",currentUser.id)
+    .order("created_at",{ascending:false});
+
+  if (error) {
+    $("myPosts").innerHTML = `<p>${escapeHTML(error.message)}</p>`;
+    return;
+  }
+
+  $("postCount").textContent = (data || []).length + " posts";
+  $("myPosts").innerHTML = (data || []).map(postCard).join("") ||
+    "<p class='muted'>Your posts will appear here.</p>";
+}
+
+async function saveProfile(event) {
+  event.preventDefault();
+  if (!currentUser) return navigate("account");
+
+  const username = $("username").value.trim().toLowerCase().replace(/^@/,"");
+
+  if (!/^[a-z0-9_]{3,24}$/.test(username)) {
+    return status("Username must be 3–24 characters.");
+  }
+
+  const {error} = await db.from("profiles").update({
+    display_name:$("displayName").value.trim(),
+    username,
+    bio:$("bio").value.trim()
+  }).eq("id",currentUser.id);
+
+  if (error) return status(error.message);
+
+  status("Profile updated!");
+  loadProfile();
+}
+
+/* LIKE, COMMENT AND SAVE */
+async function likePost(id) {
+  if (!currentUser) return navigate("account");
+  const {error} = await db.from("likes").insert({
+    user_id:currentUser.id,
+    post_id:id
+  });
+  status(error ? error.message : "Liked!");
+}
+
+async function commentPost(id) {
+  if (!currentUser) return navigate("account");
+  const content = prompt("Write your comment:");
+  if (!content?.trim()) return;
+
+  const {error} = await db.from("comments").insert({
+    user_id:currentUser.id,
+    post_id:id,
+    content:content.trim()
+  });
+
+  status(error ? error.message : "Comment added!");
+}
+
+async function savePost(id) {
+  if (!currentUser) return navigate("account");
+  const {error} = await db.from("saved_posts").insert({
+    user_id:currentUser.id,
+    post_id:id
+  });
+  status(error ? error.message : "Saved!");
+}
+
+/* SEARCH */
+function searchPosts(query) {
+  const term = query.trim().toLowerCase();
+
+  if (!term) {
+    $("searchResults").innerHTML = "";
+    return;
+  }
+
+  const results = posts.filter(post =>
+    (post.title || "").toLowerCase().includes(term) ||
+    (post.content || "").toLowerCase().includes(term)
+  );
+
+  $("searchResults").innerHTML = results.map(postCard).join("") ||
+    "<p class='muted'>No matching posts found.</p>";
+}
+
+/* FORM CONNECTIONS */
+$("signupForm").addEventListener("submit",signUp);
+$("loginForm").addEventListener("submit",signIn);
+$("profileForm").addEventListener("submit",saveProfile);
+$("postForm").addEventListener("submit",publishPost);
+$("bookForm").addEventListener("submit",publishBook);
+$("articleForm").addEventListener("submit",event => publishWriting("article",event));
+$("poetryForm").addEventListener("submit",event => publishWriting("poem",event));
+
+/* STARTUP */
+async function startVYBE() {
+  if (!db) {
+    status("Could not load the database. Check your internet connection.");
+    return;
+  }
+
+  try {
+    const {data,error} = await db.auth.getSession();
+    if (error) throw error;
+
+    await updateSession(data.session?.user || null);
+
+    db.auth.onAuthStateChange((_event,session) => {
+      updateSession(session?.user || null);
+    });
+
+    loadFeed();
+
+  } catch(error) {
+    status(error.message || "Could not start VYBE.");
+  }
+}
+
+startVYBE();
 </script>
 </body>
 </html>
