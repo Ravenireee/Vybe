@@ -117,3 +117,230 @@ input,textarea,select{width:100%;padding:12px 13px;border:1px solid var(--line);
     <hr><form id="loginForm"><h3>Sign in</h3><label>Email</label><input id="loginEmail" type="email" required><label>Password</label><input id="loginPassword" type="password" required><button>Sign in</button></form></div>
   </div>
 </section>
+</main>
+<script>
+const SUPABASE_URL = "https://fagewvviepnksynlnfbk.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_7HXR4WMmqYVlOIsmFDHEFw_lkio0aM9";
+// After creating your creator account, paste its Supabase User ID here.
+// Do not put your email address in public website code.
+// This only controls the creator label; database permissions still require RLS.
+const CREATOR_USER_ID = "YOUR_CREATOR_USER_ID_HERE";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let currentUser = null, currentProfile = null, activeChat = null;
+
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function status(message){$("status").textContent=message;$("status").classList.remove("hidden");setTimeout(()=>$("status").classList.add("hidden"),3500)}
+function showTab(tab,sourceButton){
+ document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));
+ if($(tab))$(tab).classList.remove("hidden");
+ document.querySelectorAll(".bottom-nav [data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));
+ document.querySelectorAll(".section-tabs button").forEach(x=>x.classList.remove("active"));
+ if(sourceButton)sourceButton.classList.add("active");
+ if(tab==="home")loadFeed(); if(tab==="books")loadBooks(); if(tab==="messages")loadMessages();
+ if(tab==="articles")loadWritingFeed("article"); if(tab==="poetry")loadWritingFeed("poem");
+ if(tab==="saved")loadSaved(); if(tab==="profile"){loadProfile();loadPreferences();}
+ if(tab==="settings"){loadPreferences();renderSettingsAccount();}
+}
+
+const palettes={
+ brown:{bg:"#241914",surface:"#30231d",surface2:"#3c2b23",ink:"#f7eee7",muted:"#c6b2a5",line:"#594235",accent:"#a97855",accent2:"#d5ad8c"},
+ cream:{bg:"#f2e8d9",surface:"#fff9f0",surface2:"#e8d9c5",ink:"#38291f",muted:"#806b59",line:"#d7c5ae",accent:"#a97855",accent2:"#76533c"},
+ wine:{bg:"#21151b",surface:"#2c1d25",surface2:"#3a2631",ink:"#f8edf2",muted:"#c7acb8",line:"#553746",accent:"#a74365",accent2:"#d98aa5"},
+ blue:{bg:"#151c29",surface:"#202b3d",surface2:"#2b3a51",ink:"#eef4ff",muted:"#afbed5",line:"#3b4d68",accent:"#3977c8",accent2:"#83b5f2"},
+ yellow:{bg:"#282315",surface:"#39301d",surface2:"#4a3d25",ink:"#fff7df",muted:"#d3c39a",line:"#665632",accent:"#c99a25",accent2:"#f0cc68"},
+ purple:{bg:"#211a2a",surface:"#2e243b",surface2:"#3b2e4d",ink:"#f5efff",muted:"#c4b4d8",line:"#55436b",accent:"#8862c7",accent2:"#c0a5ed"},
+ green:{bg:"#17231f",surface:"#20312b",surface2:"#2c4037",ink:"#eff8f2",muted:"#b3c9bc",line:"#40594c",accent:"#438b70",accent2:"#8bc5a8"},
+ rose:{bg:"#2a1c22",surface:"#39252e",surface2:"#4a303b",ink:"#fff0f4",muted:"#d4b6c1",line:"#644451",accent:"#d46f91",accent2:"#f0a1ba"}
+};
+function preferenceKey(){return "vybe-preferences-"+(currentUser?.id||"guest");}
+function loadPreferences(){let prefs={theme:"brown",tile:"20"};try{prefs={...prefs,...JSON.parse(localStorage.getItem(preferenceKey())||"{}")} }catch(e){}applyPreferences(prefs);}
+function savePreferences(prefs){localStorage.setItem(preferenceKey(),JSON.stringify(prefs));}
+function applyPreferences(p){const palette=palettes[p.theme]||palettes.brown;for(const key of ["bg","surface","surface2","ink","muted","line","accent","accent2"])document.documentElement.style.setProperty("--"+key,palette[key]);document.documentElement.style.setProperty("--tile-radius",(p.tile||"20")+"px");document.body.dataset.mode="theme";$("tileChoice").value=p.tile||"20";document.querySelectorAll(".theme-choice").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.theme===(p.theme||"brown"))));}
+function currentPreferences(){try{return {...{theme:"brown",tile:"20"},...JSON.parse(localStorage.getItem(preferenceKey())||"{}")} }catch(e){return {theme:"brown",tile:"20"};}}
+function setTheme(theme){const p=currentPreferences();p.theme=theme;savePreferences(p);applyPreferences(p);}
+function setTileShape(tile){const p=currentPreferences();p.tile=tile;savePreferences(p);applyPreferences(p);}
+function focusSearch(){showTab("searchPage");setTimeout(()=>$("search").focus(),80);}
+function openCreate(){if(!currentUser){status("Sign in to create on VYBE.");showTab("account");return;}const choice=prompt("What would you like to create? Type: post, article, poetry, or book");if(!choice)return;const c=choice.toLowerCase();if(c.includes("book")){showTab("books");openBookEditorScreen();}else if(c.includes("article")){showTab("articles");openWritingEditor("article");}else if(c.includes("poet")){showTab("poetry");openWritingEditor("poem");}else{showTab("profile");setTimeout(()=>{$("postForm").scrollIntoView({behavior:"smooth",block:"center"});$("postTitle").focus();},100);}}
+function openBookEditorScreen(){if(!currentUser){showTab("account");return;}$("bookEditor").classList.remove("hidden");$("bookForm").classList.remove("hidden");}
+function closeBookEditorScreen(){$("bookEditor").classList.add("hidden");}
+function openWritingEditor(type){if(!currentUser){showTab("account");return;}const id=type==="article"?"articleEditor":"poetryEditor";$(id).classList.remove("hidden");}
+function closeWritingEditor(type){$(type==="article"?"articleEditor":"poetryEditor").classList.add("hidden");}
+function renderSettingsAccount(){$("settingsAccount").innerHTML=currentUser?`<p>Signed in as ${esc(currentUser.email||"")}</p><button class="danger" onclick="signOut()">Sign out</button>`:`<p>You are not signed in.</p><button onclick="showTab('account')">Sign in / Sign up</button>`;$ ("settingsAuthBtn").classList.toggle("hidden",!!currentUser);}
+function searchMyPins(q){const term=q.trim().toLowerCase();const rows=profileRows.filter(x=>!term||String(x.title||"").toLowerCase().includes(term)||String(x.content||"").toLowerCase().includes(term));$("myPosts").innerHTML=rows.length?rows.map(x=>cardHTML(x)).join(""):"<p class='muted'>No matching pins.</p>";}
+
+async function uploadFile(file){
+ if(!file)return null;
+ const allowed=["image/","video/"];
+ if(!allowed.some(x=>file.type.startsWith(x)))throw new Error("Choose an image or video file.");
+ if(file.size>50*1024*1024)throw new Error("File must be 50 MB or smaller.");
+ const path=currentUser.id+"/"+crypto.randomUUID()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const {error}=await db.storage.from("vybe-media").upload(path,file,{upsert:false});
+ if(error)throw error;
+ return db.storage.from("vybe-media").getPublicUrl(path).data.publicUrl;
+}
+function cardHTML(item,kind="post"){
+ const title=esc(item.title||item.post_type||"VYBE post"), body=esc(item.content||item.description||"");
+ const media=item.media_url||item.cover_url;
+ const isVideo=kind==="post" && (item.post_type==="video" || (media && /\.(mp4|webm|mov)(\?|$)/i.test(media)));
+ const mediaHTML=media?(isVideo?`<video class="media-video" src="${esc(media)}" controls playsinline preload="metadata"></video>`:`<img class="media" src="${esc(media)}" alt="${title}">`):`<div class="visual">${kind==="book"?"▤":"✦"}</div>`;
+ const author=esc(item.profiles?.username||item.username||"VYBE creator");
+ return `<article class="card">${mediaHTML}<div class="cardbody"><div class="tag">${esc(kind==="book"?(item.genre||"Book"):item.post_type||"Post")}</div><h3>${title}</h3><p>${body.slice(0,260)}${body.length>260?"…":""}</p><p class="muted small">by ${author}</p>${kind==="post"?`<div class="actions"><button class="secondary" onclick="likePost('${item.id}')">Like</button><button class="secondary" onclick="commentPost('${item.id}')">Comment</button><button class="secondary" onclick="savePost('${item.id}')">Save</button><button class="secondary" onclick="reportPost('${item.id}')">Report</button></div>`:`<div class="actions"><button onclick="openBook('${item.id}')">Read book</button><button class="secondary" onclick="saveBook('${item.id}')">Save</button></div>`}</div></article>`;
+}
+let feedRows=[];let profileRows=[];
+async function loadFeed(){
+ const {data,error}=await db.from("posts").select("*,profiles(username)").eq("published",true).order("created_at",{ascending:false}).limit(80);
+ feedRows=data||[];if(error){$("feed").innerHTML=`<p>${esc(error.message)}</p>`;return;}renderFeed("all");
+}
+function renderFeed(category){const rows=category==="all"?feedRows:feedRows.filter(x=>x.post_type===category);$("feed").innerHTML=rows.length?rows.map(x=>cardHTML(x)).join(""):"<p class='muted'>Nothing here yet. Check back soon.</p>";}
+function filterFeed(category,button){document.querySelectorAll(".category-tabs button").forEach(x=>x.classList.remove("active"));button.classList.add("active");renderFeed(category);}
+function filterProfile(type,button){document.querySelectorAll(".profile-tabs button").forEach(x=>x.classList.remove("active"));button.classList.add("active");const rows=type==="all"?profileRows:type==="media"?profileRows.filter(x=>["image","video"].includes(x.post_type)):profileRows.filter(x=>x.post_type===type);$("myPosts").innerHTML=rows.length?rows.map(x=>cardHTML(x)).join(""):"<p class='muted'>No posts in this section yet.</p>";}
+async function loadWritingFeed(type){const target=type==="article"?"articleFeed":"poetryFeed";const r=await db.from("posts").select("*,profiles(username)").eq("published",true).eq("post_type",type).order("created_at",{ascending:false}).limit(80);$(target).innerHTML=r.error?`<p>${esc(r.error.message)}</p>`:(r.data||[]).map(x=>textPostHTML(x)).join("")||"<p class='muted'>Nothing here yet.</p>";}
+function textPostHTML(item){return `<article class="text-post"><div class="small muted">@${esc(item.profiles?.username||"creator")}</div><h3>${esc(item.title||"")}</h3><p>${esc(item.content||"")}</p><div class="actions"><button class="secondary" onclick="likePost('${item.id}')">Like</button><button class="secondary" onclick="commentPost('${item.id}')">Comment</button></div></article>`;}
+async function publishWriting(type){if(!await requireLogin())return;const article=type==="article",title=$(article?"articleTitle":"poetryTitle").value.trim(),content=$(article?"articleContent":"poetryContent").value.trim();if(!content)return;const r=await db.from("posts").insert({user_id:currentUser.id,post_type:type,title,content,published:true});if(r.error){status(r.error.message);return;}$(article?"articleForm":"poetryForm").reset();closeWritingEditor(type);status("Published.");loadWritingFeed(type);}
+$("articleForm").addEventListener("submit",e=>{e.preventDefault();publishWriting("article")});
+$("poetryForm").addEventListener("submit",e=>{e.preventDefault();publishWriting("poem")});
+
+function startPost(type){
+ if(!currentUser){status("Sign in to publish.");showTab("account");return;}
+ showTab("profile");$("postType").value=type;updateUploadControl();$("postTitle").focus();
+} 
+function updateUploadControl(){
+ const type=$("postType").value, file=$("postFile");
+ if(type==="image"){file.accept="image/*";$("fileLabel").textContent="Choose an image";}
+ else if(type==="video"){file.accept="video/*";$("fileLabel").textContent="Choose a video";}
+ else {file.accept="image/*,video/*";$("fileLabel").textContent="Add an image or video (optional)";}
+}
+async function loadBooks(){
+ const {data,error}=await db.from("books").select("*,profiles(username)").eq("published",true).order("created_at",{ascending:false});
+ $("bookList").innerHTML=error?esc(error.message):(data.length?data.map(x=>`<article class="text-post"><div class="spread"><div><div class="small muted">${esc(x.genre||"Book")} · @${esc(x.profiles?.username||"writer")}</div><h3>${esc(x.title)}</h3><p>${esc(x.description||"")}</p></div>${x.cover_url?`<img src="${esc(x.cover_url)}" alt="" style="width:76px;height:100px;object-fit:cover;border-radius:10px">`:"<span style='font-size:32px'>▣</span>"}</div><button onclick="openBook('${x.id}')">Read</button></article>`).join(""):"<p class='muted'>No books yet.</p>");
+}
+async function loadProfile(){
+ if(!currentUser){$("profileInfo").textContent="Sign in to view your profile.";$("myPosts").innerHTML="";return;}
+ const {data}=await db.from("profiles").select("*").eq("id",currentUser.id).single();currentProfile=data;
+ const name=data?.display_name||data?.username||"Your profile";$("profileName").textContent=name;$("profileHandle").textContent="@"+(data?.username||"choose_username");$("profileAvatar").textContent=(name.trim()[0]||"V").toUpperCase();
+ $("profileInfo").innerHTML=`<b>@${esc(data?.username||"creator")}</b><p>${esc(data?.bio||"Add a little about yourself.")}</p>`;
+ $("profileForm").classList.add("hidden");$("displayName").value=data?.display_name||"";$("profileUsername").value=data?.username||"";$("bio").value=data?.bio||"";
+ const r=await db.from("posts").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});profileRows=r.data||[];$("pinCount").textContent=profileRows.length+" pins";filterProfile("all",document.querySelector('.profile-tabs button[data-profile-type="all"]'));
+} 
+function toggleProfileEditor(){if(!currentUser){showTab("account");return;}$("profileForm").classList.toggle("hidden");}
+function toggleBookEditor(){if(!currentUser){status("Sign in to write a book.");showTab("account");return;}$("bookEditor").classList.toggle("hidden");}
+async function loadSaved(){
+ if(!currentUser){$("savedList").innerHTML="<p>Sign in to see saved items.</p>";return}
+ const {data}=await db.from("bookmarks").select("post_id,book_id").eq("user_id",currentUser.id);
+ const postIds=(data||[]).map(x=>x.post_id).filter(Boolean), bookIds=(data||[]).map(x=>x.book_id).filter(Boolean);
+ let html="";
+ if(postIds.length){const r=await db.from("posts").select("*,profiles(username)").in("id",postIds);html+=(r.data||[]).map(x=>cardHTML(x)).join("")}
+ if(bookIds.length){const r=await db.from("books").select("*,profiles(username)").in("id",bookIds);html+=(r.data||[]).map(x=>cardHTML(x,"book")).join("")}
+ $("savedList").innerHTML=html||"<p class='muted'>Nothing saved yet.</p>";
+}
+async function requireLogin(){if(!currentUser){status("Please sign in first.");showTab("account");return false}return true}
+async function likePost(id){
+ if(!await requireLogin())return;
+   const {data}=await db.from("likes").select("id").eq("user_id",currentUser.id).eq("post_id",id).maybeSingle();
+ const result=data?await db.from("likes").delete().eq("id",data.id):await db.from("likes").insert({user_id:currentUser.id,post_id:id});
+ status(result.error?result.error.message:(data?"Like removed.":"Post liked."));
+}
+async function savePost(id){if(!await requireLogin())return;const r=await db.from("bookmarks").insert({user_id:currentUser.id,post_id:id});status(r.error?.code==="23505"?"Already saved.":r.error?.message||"Post saved.");}
+async function saveBook(id){if(!await requireLogin())return;const r=await db.from("bookmarks").insert({user_id:currentUser.id,book_id:id});status(r.error?.message||"Book saved.");}
+async function commentPost(id){
+ if(!await requireLogin())return;const text=prompt("Write your comment:");if(!text?.trim())return;
+ const r=await db.from("comments").insert({user_id:currentUser.id,post_id:id,content:text.trim()});status(r.error?.message||"Comment added.");
+}
+async function reportPost(id){
+ if(!await requireLogin())return;const reason=prompt("Why are you reporting this post?");if(!reason?.trim())return;
+ const r=await db.from("reports").insert({reporter_id:currentUser.id,post_id:id,reason:reason.trim()});status(r.error?.message||"Report submitted.");
+}
+async function openBook(id){
+ const {data:book,error}=await db.from("books").select("*,profiles(username)").eq("id",id).single();if(error){status(error.message);return}
+ const {data:chapters}=await db.from("chapters").select("*").eq("book_id",id).eq("published",true).order("chapter_number");
+ $("chapterArea").classList.remove("hidden");
+ $("chapterArea").innerHTML=`<h2>${esc(book.title)}</h2><p class="muted">by @${esc(book.profiles?.username||"writer")} · ${esc(book.genre)}</p>${(chapters||[]).map(c=>`<details><summary>${esc(c.title)}</summary><p style="white-space:pre-wrap">${esc(c.content)}</p></details>`).join("")||"<p>No published chapters yet.</p>"}`;
+}
+$("postForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!await requireLogin())return;
+ try{const file=$("postFile").files[0],type=$("postType").value;
+ if((type==="image"||type==="video")&&!file)throw new Error(type==="image"?"Choose an image before publishing.":"Choose a video before publishing.");
+ if(type==="image"&&file&&!file.type.startsWith("image/"))throw new Error("Please choose an image file.");
+ if(type==="video"&&file&&!file.type.startsWith("video/"))throw new Error("Please choose a video file.");
+ const url=await uploadFile(file);
+ const r=await db.from("posts").insert({user_id:currentUser.id,post_type:type,title:$("postTitle").value,content:$("postContent").value,media_url:url,published:true});
+ if(r.error)throw r.error;e.target.reset();$("filePreview").textContent="";status("Your post is published.");showTab("home");
+ }catch(err){status(err.message||"Could not publish.");}
+});
+$("bookForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!await requireLogin())return;
+ try{const cover=await uploadFile($("bookCover").files[0]);const r=await db.from("books").insert({user_id:currentUser.id,title:$("bookTitle").value,genre:$("bookGenre").value,description:$("bookDescription").value,cover_url:cover,published:$("bookPublish").checked});
+ if(r.error)throw r.error;e.target.reset();status("Book created. Add chapters from your book editor soon.");showTab("books");
+ }catch(err){status(err.message||"Could not create book.");}
+});
+$("signupForm").addEventListener("submit",async e=>{
+ e.preventDefault();const username=$("signupUsername").value.trim().toLowerCase().replace(/^@/,"");if(!/^[a-z0-9_]{3,24}$/.test(username)){status("Username must be 3–24 characters: letters, numbers or underscores.");return;}const {data,error}=await db.auth.signUp({email:$("signupEmail").value,password:$("signupPassword").value,options:{data:{display_name:$("signupName").value.trim(),username:$("signupUsername").value.trim().toLowerCase().replace(/^@/,"")}}});
+ if(error){status(error.message);return}status(data.session?"Account created.":"Check your email to confirm your account, then sign in.");
+});
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();const {error}=await db.auth.signInWithPassword({email:$("loginEmail").value,password:$("loginPassword").value});status(error?.message||"Signed in.");
+});
+async function signOut(){await db.auth.signOut();status("Signed out.");}
+$("profileForm").addEventListener("submit",async e=>{
+ e.preventDefault();const username=$("profileUsername").value.trim().toLowerCase().replace(/^@/,"");if(!/^[a-z0-9_]{3,24}$/.test(username)){status("Username must be 3–24 characters: letters, numbers or underscores.");return;}const r=await db.from("profiles").update({display_name:$("displayName").value.trim(),username,bio:$("bio").value}).eq("id",currentUser.id);status(r.error?.message||"Profile updated.");if(!r.error)loadProfile();
+});
+$("requestForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!await requireLogin())return;
+ const {data:person,error}=await db.from("profiles").select("id,username").eq("username",$("requestUsername").value.trim()).single();
+ if(error){status("Couldn't find that username.");return}if(person.id===currentUser.id){status("You can't send yourself a request.");return}
+ const r=await db.from("chat_requests").insert({sender_id:currentUser.id,receiver_id:person.id});status(r.error?.message||"Chat request sent.");e.target.reset();loadMessages();
+});
+async function loadMessages(){
+ if(!currentUser){$("requests").innerHTML="Sign in to use messages.";return}
+ const {data:requests,error}=await db.from("chat_requests").select("*,sender:profiles!chat_requests_sender_id_fkey(username),receiver:profiles!chat_requests_receiver_id_fkey(username)").or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`).order("created_at",{ascending:false});
+ if(error){$("requests").textContent=error.message;return}
+ const incoming=(requests||[]).filter(x=>x.receiver_id===currentUser.id&&x.status==="pending");
+ $("requests").innerHTML=incoming.map(x=>`<div class="panel"><b>Request from @${esc(x.sender?.username)}</b><div class="actions"><button onclick="answerRequest('${x.id}','accepted')">Accept</button><button class="secondary" onclick="answerRequest('${x.id}','ignored')">Ignore</button><button class="danger" onclick="answerRequest('${x.id}','blocked')">Block</button></div></div>`).join("")||"<p class='muted'>No pending requests.</p>";
+ const accepted=(requests||[]).filter(x=>x.status==="accepted");
+ $("conversations").innerHTML=accepted.map(x=>{const other=x.sender_id===currentUser.id?x.receiver:x.sender;return `<p><button class="secondary" onclick="openChat('${x.id}','@${esc(other?.username)}')">Chat with @${esc(other?.username)}</button></p>`}).join("")||"<p class='muted'>No accepted conversations yet.</p>";
+}
+async function answerRequest(id,statusValue){const r=await db.from("chat_requests").update({status:statusValue}).eq("id",id).eq("receiver_id",currentUser.id);status(r.error?.message||"Request updated.");loadMessages();}
+async function openChat(id,title){
+ activeChat=id;$("chatTitle").textContent=title;$("chatBox").classList.remove("hidden");await refreshChat();
+}
+async function refreshChat(){
+ if(!activeChat)return;const r=await db.from("messages").select("*,profiles(username)").eq("request_id",activeChat).order("created_at");
+ $("chatMessages").innerHTML=(r.data||[]).map(m=>`<p><b>${esc(m.profiles?.username||"User")}:</b> ${esc(m.content)}</p>`).join("")||"<p class='muted'>Start the conversation.</p>";
+}
+$("messageForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!activeChat||!await requireLogin())return;const content=$("messageText").value.trim();if(!content)return;
+ const r=await db.from("messages").insert({request_id:activeChat,sender_id:currentUser.id,content});if(r.error)status(r.error.message);else{$("messageText").value="";refreshChat();}
+});
+$("search").addEventListener("keydown",e=>{if(e.key==="Enter")searchAll(e.target.value.trim())});
+async function searchAll(q){
+ if(!q)return;showTab("home");const safe=q.replace(/[%_,]/g," ");
+ const [p,b,u]=await Promise.all([
+ db.from("posts").select("*,profiles(username)").eq("published",true).or(`title.ilike.%${safe}%,content.ilike.%${safe}%`).limit(30),
+ db.from("books").select("*,profiles(username)").eq("published",true).or(`title.ilike.%${safe}%,description.ilike.%${safe}%`).limit(20),
+ db.from("profiles").select("username,display_name,bio").ilike("username",`%${safe}%`).limit(10)
+ ]);
+ $("feed").innerHTML=`<div class="panel"><h2>Search results for “${esc(q)}”</h2><b>People</b><p>${(u.data||[]).map(x=>"@"+esc(x.username)).join(" · ")||"No matching usernames."}</p></div>`+
+ (p.data||[]).map(x=>cardHTML(x)).join("")+(b.data||[]).map(x=>cardHTML(x,"book")).join("");
+}
+$("postType").addEventListener("change",updateUploadControl);
+$("postFile").addEventListener("change",()=>{const f=$("postFile").files[0];$("filePreview").textContent=f?"Selected: "+f.name:"No file selected.";});
+updateUploadControl();
+db.auth.getSession().then(({data})=>setSession(data.session?.user||null));
+db.auth.onAuthStateChange((_event,session)=>setSession(session?.user||null));
+async function setSession(user){
+ currentUser=user;const logged=!!user;
+ const oldAccountButton=$("accountBtn");if(oldAccountButton)oldAccountButton.classList.toggle("hidden",logged);
+ $("authForms").classList.toggle("hidden",logged);$("signedIn").classList.add("hidden");
+ $("signedInText").textContent=logged?"Signed in as "+user.email:"";
+ const isCreator=logged && CREATOR_USER_ID!=="YOUR_CREATOR_USER_ID_HERE" && user.id===CREATOR_USER_ID;
+ $("creatorBanner").classList.toggle("hidden",!isCreator);
+ $("postForm").classList.toggle("hidden",!logged);$("bookForm").classList.toggle("hidden",!logged);
+ $("needLoginPost").classList.toggle("hidden",logged);$("needLoginBook").classList.toggle("hidden",logged);
+ loadPreferences();
+ renderSettingsAccount();if(logged){const meta=user.user_metadata||{};let r=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();if(!r.data){await db.from("profiles").insert({id:user.id,display_name:meta.display_name||user.email?.split("@")[0]||"VYBE user",username:meta.username||("member_"+user.id.replace(/-/g,"").slice(0,8))});}else if(!r.data.username&&meta.username){await db.from("profiles").update({username:meta.username,display_name:r.data.display_name||meta.display_name}).eq("id",user.id);}const profileResult=await db.from("profiles").select("*").eq("id",user.id).single();currentProfile=profileResult.data;loadProfile();}
+ loadFeed();
+}
+</script>
+</body>
+</html>
